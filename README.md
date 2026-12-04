@@ -12,18 +12,6 @@
 
 </div>
 
-## Table of Contents
-
-- [Overview](#overview)
-- [Highlights](#highlights)
-- [Method](#method)
-- [Results](#results)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [Limitations](#limitations)
-- [Data and External Code](#data-and-external-code)
-- [License](#license)
-
 ## Overview
 
 Open-vocabulary detectors accept any class name as a text prompt, which makes them attractive for the long tail of objects on the road. This project asks two questions:
