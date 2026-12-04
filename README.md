@@ -42,6 +42,10 @@ For the first question we evaluate **Grounding DINO-T**, **OWLv2** and **SAM 3**
 - top20 / bot20 / rand20: 1,000 images with the highest / lowest / random cross-model disagreement, F1 labels.
 - `transformers==5.23.0`, `peft==0.21.3`, Tesla T4.
 
+<p align="center"><img src="docs/pseudo_filter.jpg" width="100%" alt="SAM 3 pseudo-labels on one training image under the filters F0, F1 and F2"></p>
+
+SAM 3 pseudo-labels on one training image under the three filters. Orange boxes are the ones F2 adds to F1. The image is from BDD100K and is used under the [BDD100K license](docs/BDD100K_LICENSE.txt).
+
 ## Results
 
 ### Zero-shot
@@ -106,7 +110,7 @@ The intervals cover sampling of evaluation images only. Repeating a training run
 ├── slurm/        # batch templates for a Slurm cluster
 ├── lists/        # file names of the sampled BDD100K images (seed 0)
 ├── results/      # per-model metric files, summary with intervals, speed table
-└── docs/         # method diagram and result charts
+└── docs/         # method diagram, result charts, one BDD100K example figure with its license
 ```
 
 ## Getting Started
@@ -155,7 +159,7 @@ cd kaggle && python selftest_train2.py            # scheduling, resume and progr
 
 ## Data and External Code
 
-No images, annotations, model weights, or box predictions are stored here.
+No dataset annotations, model weights, or box predictions are stored here, and no images apart from one BDD100K example used as a figure.
 
 - BDD100K: http://bdd-data.berkeley.edu/ (images via https://huggingface.co/datasets/Xing1210/bdd100k)
 - CODA: https://coda-dataset.github.io/ . Its license does not allow redistribution; download it yourself. The evaluation ground-truth files come from the official evaluator in https://github.com/coda-dataset/coda-dataset.github.io
@@ -167,4 +171,4 @@ No images, annotations, model weights, or box predictions are stored here.
 
 ## License
 
-Code in this repository is released under the [MIT License](LICENSE). The datasets and pretrained models keep their own licenses.
+Code in this repository is released under the [MIT License](LICENSE). The datasets and pretrained models keep their own licenses. The example image `docs/pseudo_filter.jpg` is derived from BDD100K and is covered by the [BDD100K license](docs/BDD100K_LICENSE.txt), not by MIT.
