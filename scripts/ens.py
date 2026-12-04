@@ -1,4 +1,4 @@
-"""C4 第 3 步：合并 p0 和 p1 的结果，每张图每个类别内 NMS(IoU 0.5)，取分数最高的 300 个。"""
+"""Prompt ensemble: merge p0 and p1 predictions, per-image per-class NMS (IoU 0.5), keep the top 300."""
 import sys
 from collections import defaultdict
 from pathlib import Path

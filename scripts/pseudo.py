@@ -1,7 +1,7 @@
-"""D3 / D4：SAM 3 伪标签的三种过滤（F0、F1、F2），以及在 BDD val 上的质量检查。
+"""Three filters for SAM 3 pseudo-labels (F0, F1, F2), and a quality check on BDD val.
 
-python scripts/pseudo.py                # D3，输出 preds/pseudo_F{0,1,2}.json 和 results/pseudo_stats.json
-python scripts/pseudo.py --quality      # D4，输出 results/pseudo_quality.json
+python scripts/pseudo.py                # filtering, writes preds/pseudo_F{0,1,2}.json and results/pseudo_stats.json
+python scripts/pseudo.py --quality      # quality check, writes results/pseudo_quality.json
 """
 import argparse
 import sys
@@ -15,8 +15,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 from common import load_json, save_json  # noqa: E402
 
-F0_THR = 0.1      # F0 的分数下限，也是 F2 里“不太确定”区间的下限
-AGREE_IOU = 0.5   # F2 里和 Grounding DINO 框算一致的 IoU
+F0_THR = 0.1      # score floor for F0, also the lower end of the "uncertain" range in F2
+AGREE_IOU = 0.5   # IoU for agreeing with a Grounding DINO box in F2
 NMS_IOU = 0.5
 MAX_PER_IMG = 100
 
@@ -35,7 +35,7 @@ def group(preds):
 
 
 def filter_image(sam, gd, rule, f1_thr, agree_thr):
-    """返回这张图过滤并收尾后的 SAM 3 框列表。"""
+    """Returns this image's SAM 3 boxes after filtering and final cleanup."""
     sam = [p for p in sam if p["score"] >= F0_THR]
     if not sam:
         return []
@@ -57,7 +57,7 @@ def filter_image(sam, gd, rule, f1_thr, agree_thr):
     b = xyxy([p["bbox"] for p in sam])
     s = torch.tensor([p["score"] for p in sam])
     c = torch.tensor([p["category_id"] for p in sam])
-    k = batched_nms(b, s, c, NMS_IOU)[:MAX_PER_IMG].tolist()  # 已按分数从高到低
+    k = batched_nms(b, s, c, NMS_IOU)[:MAX_PER_IMG].tolist()  # already sorted by score, high to low
     return [sam[i] for i in k]
 
 
@@ -100,7 +100,7 @@ def d3(a):
 
 
 def d4(a):
-    """在 BDD val 2,000 张上，SAM 3 当老师、Grounding DINO 当第二个模型，和人工标注比。"""
+    """On the 2,000 BDD val images, with SAM 3 as teacher and Grounding DINO as the second model, compare against ground truth."""
     data, repo = common.DATA, common.REPO
     gt_d = load_json(data / "bdd100k" / "bdd_val2k.json")
     names = {c["id"]: c["name"] for c in gt_d["categories"]}
@@ -115,7 +115,7 @@ def d4(a):
         tp, n_pl = Counter(), Counter()
         for iid in img_ids:
             for c in names:
-                pl = [p for p in per_img[iid] if p["category_id"] == c]  # 已按分数从高到低
+                pl = [p for p in per_img[iid] if p["category_id"] == c]  # already sorted by score, high to low
                 gt = [g for g in gt_by.get(iid, []) if g["category_id"] == c]
                 n_pl[c] += len(pl)
                 if not pl or not gt:

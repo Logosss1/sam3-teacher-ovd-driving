@@ -1,5 +1,5 @@
-"""kaggle_train2.py 里 evaluate() 的本地自检：用 Mac 上已有的 Grounding DINO 零样本预测真跑一遍 eval.py，
-打印出来的数应该和之前在 Mac 上评出来的一样。 python3 selftest_eval2.py"""
+"""Local self-test of evaluate() in kaggle_train2.py: really run eval.py on existing zero-shot Grounding DINO predictions;
+the printed numbers should equal the earlier local evaluation. python3 selftest_eval2.py"""
 import os, sys, tempfile, time, types
 from pathlib import Path
 
@@ -8,7 +8,7 @@ tmp = Path(tempfile.mkdtemp())
 (tmp / "results").mkdir()
 for d in ("scripts", "preds", "configs"):
     (tmp / d).symlink_to(L / d)
-wrap = tmp / "py.sh"   # Kaggle 上是 python -u scripts/eval.py ...；Mac 上路径不同，要经过 local.py
+wrap = tmp / "py.sh"   # on Kaggle it is python -u scripts/eval.py ...; local paths differ, so go through local.py
 wrap.write_text(f'shift; shift; cd {L} && exec .venv/bin/python scripts/local.py eval.py "$@"\n')
 kr = types.ModuleType("kaggle_run")
 kr.WORK, kr.REPO, kr.DATA, kr.BUNDLE, kr.LOGS = tmp, tmp, tmp, tmp, tmp
@@ -22,8 +22,8 @@ m = types.ModuleType("kt2"); m.__file__ = os.path.abspath("kaggle_train2.py")
 exec(compile(src, "kaggle_train2.py", "exec"), m.__dict__)
 m.EVAL_OK = True
 sys.executable = f"sh {wrap}"
-# preds 路径在命令里是相对的 preds/...，local.py 在 ovd-local 里跑，同名文件在那里
+# preds paths in the command are relative (preds/...); local.py runs in the local eval dir where the same files exist
 m.evaluate(0, "coda", "gdino")
 m.evaluate(0, "bdd", "gdino")
-m.evaluate(0, "bdd", "gdino")      # 第二次应直接读已有结果
-m.evaluate(0, "bdd", "notexist")   # 出错时只打一行，不抛异常
+m.evaluate(0, "bdd", "gdino")      # second call should read the saved result
+m.evaluate(0, "bdd", "notexist")   # on error it prints one line and does not raise

@@ -1,8 +1,8 @@
-"""Kaggle 2xT4 上跑阶段二：D3 过滤 → E2 20 步试跑 → E3 三次 LoRA 训练 → E4 出框。
+"""Stage two on Kaggle 2xT4: D3 filtering -> E2 20-step trial -> E3 three LoRA trainings -> E4 inference.
 
-训练脚本 train_lora.py 和过滤脚本 pseudo.py 与 Mac 上的是同一份；出框用集群原版 infer.py。
-评测（B3/B4 的算法）不在这里做，结果文件下载到 Mac 上算。
-一次运行最长 12 小时：到时间预算就存断点退出，下一个版本把上一版的输出加为输入后自动续跑。
+train_lora.py and pseudo.py are the same files used locally; inference uses the unmodified infer.py.
+Evaluation (B3/B4) is not done here; predictions are downloaded and evaluated locally.
+A run lasts at most 12 hours: at the time budget it saves a checkpoint and exits; the next version resumes once the previous output is added as input.
 """
 import glob
 import json
@@ -19,16 +19,16 @@ HERE = Path(__file__).resolve().parent
 RUN = glob.glob("/kaggle/input/**/kaggle_run.py", recursive=True)
 assert len(RUN) == 1, RUN
 sys.path.insert(0, os.path.dirname(RUN[0]))
-import kaggle_run as kr  # noqa: E402  阶段一的脚本，复用它的建目录和下载数据
+import kaggle_run as kr  # noqa: E402  stage-one script, reused for directory setup and data download
 
-os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"   # 减少显存碎片
+os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"   # reduce GPU memory fragmentation
 T0 = time.time()
-BUDGET_H = float(os.environ.get("BUDGET_H", "10.3"))   # 训练最晚跑到这个小时数
+BUDGET_H = float(os.environ.get("BUDGET_H", "10.3"))   # training stops at this many hours
 WORK, REPO, DATA, BUNDLE, LOGS = kr.WORK, kr.REPO, kr.DATA, kr.BUNDLE, kr.LOGS
 CKPT = WORK / "ckpt"
 GDINO = kr.CKPT["gdino"]
-JOBS = [x for x in os.environ.get("JOBS", "F1,F2,F0").split(",") if x]   # 训练顺序
-EXPECT = {"F0": 458605, "F1": 100473, "F2": 167605}    # Mac 上 D3 得到的框数，用来核对
+JOBS = [x for x in os.environ.get("JOBS", "F1,F2,F0").split(",") if x]   # training order
+EXPECT = {"F0": 458605, "F1": 100473, "F2": 167605}    # box counts from running D3 locally, used as a check
 log = kr.log
 
 
@@ -41,23 +41,23 @@ def setup():
     import peft, torch, transformers
     info = {"torch": torch.__version__, "transformers": transformers.__version__, "peft": peft.__version__,
             "gpus": [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]}
-    log("环境", info)
+    log("env", info)
     (WORK / "env_stage2.json").write_text(json.dumps(info, indent=2))
     assert transformers.__version__ == "5.23.0" and peft.__version__ == "0.21.3"
-    assert torch.cuda.device_count() == 2, "需要 GPU T4 x2"
+    assert torch.cuda.device_count() == 2, "need GPU T4 x2"
     from huggingface_hub import snapshot_download
-    for k in range(8):   # 下载偶尔被限流（HTTP 429），等一会儿重试，已下载的部分会接着下
+    for k in range(8):   # downloads are sometimes rate-limited (HTTP 429): wait and retry, partial downloads resume
         try:
             kr.get_data()
             snapshot_download(GDINO)
             break
         except Exception as e:
-            log(f"下载失败（第 {k + 1} 次）：{str(e)[:200]}")
+            log(f"download failed (try {k + 1}): {str(e)[:200]}")
             if k == 7:
                 raise
             time.sleep(120)
     os.environ["HF_HUB_OFFLINE"] = "1"
-    # common.py 里的集群路径 /scratch/<用户>/ovd 指到这里的 /tmp/ovd
+    # point the cluster path /scratch/<user>/ovd from common.py to /tmp/ovd here
     scratch = Path(f"/scratch/{os.environ.get('USER', 'user')}")
     scratch.mkdir(parents=True, exist_ok=True)
     if not (scratch / "ovd").exists():
@@ -67,7 +67,7 @@ def setup():
         shutil.copy(HERE / f, REPO / "scripts" / f)
     for d in (CKPT, LOGS, REPO / "logs", REPO / "preds"):
         d.mkdir(parents=True, exist_ok=True)
-    # 从输入里拷：两个原始伪标签文件；上一版已经做完的结果、模型和断点
+    # copy from inputs: the two raw pseudo-label files; results, models and checkpoints finished in the previous version
     n = 0
     for pat, dst in [("/kaggle/input/**/ovd-driving/preds/pseudo_*_raw.json", REPO / "preds"),
                      ("/kaggle/input/**/ovd-driving/preds/*_lora_*.json", REPO / "preds"),
@@ -79,19 +79,19 @@ def setup():
     for f in glob.glob("/kaggle/input/**/ckpt/*", recursive=True):
         if os.path.isdir(f) and Path(f).parent.name == "ckpt" and not (CKPT / Path(f).name).exists():
             shutil.copytree(f, CKPT / Path(f).name); n += 1
-    log(f"从输入拷来 {n} 个文件或目录")
-    # 阶段一第三轮的输出里只有分块文件，没有合并好的文件：这时按块号顺序拼起来（和 kaggle_run.py 的合并一样）
+    log(f"copied {n} files or dirs from inputs")
+    # the stage-one round-3 output only has chunk files, no merged file: concatenate by chunk index (same merge as kaggle_run.py)
     for name, n_chunks in (("pseudo_sam3_raw", 20), ("pseudo_gdino_raw", 5)):
         dst = REPO / "preds" / f"{name}.json"
         if not dst.exists():
             chunks = sorted(glob.glob(f"/kaggle/input/**/ovd-driving/preds/chunks/{name}/[0-9][0-9][0-9].json",
                                       recursive=True))
-            assert len(chunks) == n_chunks, f"输入里没找到 {name}，要把阶段一笔记本的输出加为输入"
+            assert len(chunks) == n_chunks, f"{name} not found in inputs; add the stage-one notebook output as input"
             res = []
             for f in chunks:
                 res += json.load(open(f))
             json.dump(res, open(dst, "w"))
-            log(f"{name} 由 {n_chunks} 个块合并，{len(res)} 个框")
+            log(f"{name} merged from {n_chunks} chunks, {len(res)} boxes")
 
 
 def d3():
@@ -99,8 +99,8 @@ def d3():
         kr.sh(f"{sys.executable} -u scripts/pseudo.py", cwd=REPO)
     st = json.load(open(REPO / "results" / "pseudo_stats.json"))
     got = {r: st[r]["n_boxes"] for r in EXPECT}
-    log("D3 框数", got)
-    assert got == EXPECT, f"D3 框数和 Mac 上不一样：{got} != {EXPECT}"
+    log("D3 box counts", got)
+    assert got == EXPECT, f"D3 box counts differ from the local run: {got} != {EXPECT}"
 
 
 def train_cmd(name, labels, bs, extra=""):
@@ -110,7 +110,7 @@ def train_cmd(name, labels, bs, extra=""):
 
 
 def smoke():
-    """E2：F1 标签跑 20 步。每步都是 4 张图；一次放不下就分成 2 张或 1 张的小批前向、梯度累加。"""
+    """E2: 20 steps on F1 labels. Each step has 4 images; if they do not fit, forward in micro-batches of 2 or 1 and accumulate gradients."""
     out = WORK / "stage2_smoke.json"
     if out.exists():
         return json.load(open(out))
@@ -121,22 +121,22 @@ def smoke():
                             env=kr.gpu_env(0), stdout=open(logf, "w"), stderr=subprocess.STDOUT).returncode
         txt = logf.read_text()
         if rc == 0 and "RELOAD_OK" in txt:
-            m = re.findall(r"\[train\] 20/20 loss ([\d.]+) ([\d.]+) s/步 显存 ([\d.]+) GB", txt)[-1]
-            n_par = int(re.search(r"可训练参数 (\d+)", txt).group(1))
+            m = re.findall(r"\[train\] 20/20 loss ([\d.]+) ([\d.]+) s/step mem ([\d.]+) GB", txt)[-1]
+            n_par = int(re.search(r"trainable params (\d+)", txt).group(1))
             steps = -(-5000 // 4) * 3
             res = {"batch_size": 4, "micro_batch": bs, "loss_20": float(m[0]), "sec_per_step": float(m[1]), "max_mem_gb": float(m[2]),
                    "trainable_params": n_par, "steps_per_training": steps,
                    "est_hours_per_training": float(m[1]) * steps / 3600}
             assert 2_700_000 <= n_par <= 2_900_000
             break
-        log(f"试跑 一次 {bs} 张 失败 rc={rc}", "显存不够" if "out of memory" in txt.lower() else "看日志")
-        print("\n".join(l[:300] for l in txt.splitlines()[-12:]), flush=True)   # 报错的最后几行
-        assert "out of memory" in txt.lower(), f"试跑出错且不是显存问题，看 {logf}"
-    assert res, "一次 1 张图也放不下，停下"
+        log(f"trial with {bs} images per forward failed rc={rc}", "out of memory" if "out of memory" in txt.lower() else "see log")
+        print("\n".join(l[:300] for l in txt.splitlines()[-12:]), flush=True)   # last lines of the error
+        assert "out of memory" in txt.lower(), f"trial failed and not from memory, see {logf}"
+    assert res, "even 1 image per forward does not fit, stopping"
     shutil.rmtree(CKPT / "smoke", ignore_errors=True)
     shutil.rmtree(CKPT / "smoke_adapter", ignore_errors=True)
     out.write_text(json.dumps(res, indent=2))
-    log("E2 试跑", res)
+    log("E2 trial", res)
     return res
 
 
@@ -155,7 +155,7 @@ def status():
                     "coda_preds": (REPO / "preds" / f"coda_{name}_p0.json").exists(),
                     "bdd_preds": (REPO / "preds" / f"bdd_{name}_p0.json").exists()}
     (WORK / "status_stage2.json").write_text(json.dumps(st, indent=2))
-    log("状态", st)
+    log("status", st)
     return st
 
 
@@ -170,12 +170,12 @@ def worker(gpu, q, lock, bs):
         if not (CKPT / name / "config.json").exists():
             left = BUDGET_H - hours()
             if left < 0.3:
-                log(f"GPU{gpu} 时间不够，{name} 留到下一版"); continue
-            log(f"GPU{gpu} 开始训练 {name}（本次最多 {left:.1f} 小时）")
+                log(f"GPU{gpu} not enough time, {name} left for the next version"); continue
+            log(f"GPU{gpu} start training {name} (at most {left:.1f} h this run)")
             rc = subprocess.run(train_cmd(name, f"pseudo_{r}.json", bs, f"--resume --time-budget-h {left:.2f}"),
                                 shell=True, cwd=REPO, env=env, stdout=open(LOGS / f"train_{name}.log", "a"),
                                 stderr=subprocess.STDOUT).returncode
-            log(f"GPU{gpu} 训练 {name} rc={rc}（3 表示到时间存了断点）")
+            log(f"GPU{gpu} training {name} rc={rc} (3 = time budget reached, checkpoint saved)")
             if rc != 0:
                 with lock:
                     status()
@@ -187,10 +187,10 @@ def worker(gpu, q, lock, bs):
             if out.exists():
                 continue
             if hours() > 11.3:
-                log(f"GPU{gpu} 时间不够，{out.name} 留到下一版"); break
+                log(f"GPU{gpu} not enough time, {out.name} left for the next version"); break
             rc = subprocess.run(infer_cmd(CKPT / name, images, img_dir, classes, out), shell=True, cwd=REPO, env=env,
                                 stdout=open(LOGS / f"infer_{tag}_{name}.log", "a"), stderr=subprocess.STDOUT).returncode
-            log(f"GPU{gpu} 出框 {out.name} rc={rc}")
+            log(f"GPU{gpu} inference {out.name} rc={rc}")
         with lock:
             status()
 
@@ -208,9 +208,9 @@ def main():
     for t in ts:
         t.join()
     status()
-    for f in ("train_lora.py", "pseudo.py", "kaggle_train.py"):   # 留一份代码在输出里，方便回顾
+    for f in ("train_lora.py", "pseudo.py", "kaggle_train.py"):   # keep a copy of the code in the output for reference
         shutil.copy(HERE / f, WORK / f)
-    log("结束")
+    log("done")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
-"""三个模型统一出框（PLAN 第 5.1 节）。
+"""Unified inference for the three models.
 
-python scripts/infer.py --model {gdino,owlv2,sam3} --ckpt <Hub 名字或本地目录> \
-    --images <COCO json 或 txt> --img-dir <图片目录> --classes <类别文件> \
+python scripts/infer.py --model {gdino,owlv2,sam3} --ckpt <Hub name or local dir> \
+    --images <COCO json or txt> --img-dir <image dir> --classes <classes file> \
     --prompts {p0,p1,p2} --score-thr 0 --max-dets 300 --out preds/xxx.json
 """
 import argparse
@@ -21,9 +21,9 @@ SAVE_EVERY = 200
 GDINO_SEP_IDS = {101, 102, 1012, 1029}
 
 
-# ---------- 输入 ----------
+# ---------- input ----------
 def load_image_list(path):
-    """返回 [(image_id, file_name)]。txt 时 id 为行号（从 1 开始）。"""
+    """Returns [(image_id, file_name)]. For a txt list the id is the line number (from 1)."""
     if str(path).endswith(".json"):
         d = load_json(path)
         return [(im["id"], im["file_name"]) for im in d["images"]]
@@ -44,7 +44,7 @@ def load_prompts(classes_path, version):
 
 
 def finalize(cat_ids, boxes_xyxy, scores, cls_idx, W, H, score_thr, max_dets):
-    """统一后处理：取前 max_dets、阈值、裁剪、丢空框，转 COCO 结果。"""
+    """Shared post-processing: top max_dets, threshold, clip, drop empty boxes, convert to COCO results."""
     if score_thr > 0:
         m = scores >= score_thr
         boxes_xyxy, scores, cls_idx = boxes_xyxy[m], scores[m], cls_idx[m]
@@ -59,7 +59,7 @@ def finalize(cat_ids, boxes_xyxy, scores, cls_idx, W, H, score_thr, max_dets):
     return out
 
 
-# ---------- 三个模型 ----------
+# ---------- the three models ----------
 class GDino:
     name = "gdino"
 
@@ -81,7 +81,7 @@ class GDino:
                 cur.append(pos)
         if cur:
             segs.append(cur)
-        assert len(segs) == self.C, f"切出 {len(segs)} 段，类别 {self.C} 个"
+        assert len(segs) == self.C, f"got {len(segs)} segments for {self.C} classes"
         self.segs = segs
 
     @torch.no_grad()
@@ -141,7 +141,7 @@ class Sam3:
     @torch.no_grad()
     def __call__(self, imgs, max_dets):
         res = []
-        for im in imgs:  # 一次一张
+        for im in imgs:  # one at a time
             torch.cuda.synchronize(); t0 = time.time()
             img_in = self.proc(images=im, return_tensors="pt").to("cuda")
             sizes = img_in["original_sizes"].tolist()
@@ -169,12 +169,12 @@ MODELS = {"gdino": GDino, "owlv2": Owl, "sam3": Sam3}
 def batch_size(model_name, img_list, img_dir):
     if model_name == "sam3":
         return 1
-    # 一批只放同尺寸的图：BDD100K 全是 1280x720 用 8，其余（CODA）用 1
+    # a batch holds same-size images only: BDD100K is all 1280x720 so 8, others (CODA) use 1
     return 8 if "bdd100k" in str(img_dir) else 1
 
 
 def run(runner, img_list, img_dir, cat_ids, score_thr, max_dets, bs, out_path=None, done=None):
-    """img_list: [(id, file_name)]；返回 (结果列表, 每张图耗时列表)。out_path 给定时每 SAVE_EVERY 张落盘。"""
+    """img_list: [(id, file_name)]; returns (results, per-image times). With out_path, saves every SAVE_EVERY images."""
     results = list(done["results"]) if done else []
     done_ids = set(done["done_ids"]) if done else set()
     todo = [x for x in img_list if x[0] not in done_ids]
@@ -194,7 +194,7 @@ def run(runner, img_list, img_dir, cat_ids, score_thr, max_dets, bs, out_path=No
         since_save += len(chunk)
         if out_path and since_save >= SAVE_EVERY:
             save_json({"done_ids": sorted(done_ids), "results": results}, str(out_path) + ".partial")
-            print(f"[infer] {len(done_ids)}/{len(img_list)} 张已落盘", flush=True)
+            print(f"[infer] {len(done_ids)}/{len(img_list)} images saved", flush=True)
             since_save = 0
     return results, times
 
@@ -215,13 +215,13 @@ def main():
     torch.manual_seed(0)
     out = Path(a.out)
     if out.exists():
-        print(f"[infer] {out} 已存在，跳过"); return
+        print(f"[infer] {out} exists, skipping"); return
     img_list = load_image_list(a.images)
     cat_ids, prompts = load_prompts(a.classes, a.prompts)
     partial = Path(str(out) + ".partial")
     done = load_json(partial) if partial.exists() else None
     if done:
-        print(f"[infer] 续跑：已完成 {len(done['done_ids'])} 张")
+        print(f"[infer] resume: {len(done['done_ids'])} images done")
     runner = MODELS[a.model](a.ckpt, prompts)
     bs = batch_size(a.model, img_list, a.img_dir)
     results, times = run(runner, img_list, a.img_dir, cat_ids, a.score_thr, a.max_dets, bs, out, done)
@@ -229,8 +229,8 @@ def main():
     if partial.exists():
         partial.unlink()
     n_img = len({r["image_id"] for r in results})
-    print(f"[infer] 完成 {out}: {len(results)} 个框，{n_img}/{len(img_list)} 张图有框；"
-          f"本次平均 {sum(times) / max(len(times), 1):.3f} s/张")
+    print(f"[infer] done {out}: {len(results)} boxes, {n_img}/{len(img_list)} images with boxes; "
+          f"mean this run {sum(times) / max(len(times), 1):.3f} s/img")
 
 
 if __name__ == "__main__":

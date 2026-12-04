@@ -1,7 +1,7 @@
-"""把脚本拼成 Kaggle 笔记本里的一个代码格（粘贴用）。python3 build_cell.py kaggle_train2.py train_lora.py > cell.txt"""
+"""Pack scripts into one Kaggle notebook code cell (for pasting). python3 build_cell.py kaggle_train2.py train_lora.py > cell.txt"""
 import sys
 main, others = sys.argv[1], sys.argv[2:]
-out = ["# 把脚本写到 /kaggle/working/stage2/（内容和仓库 kaggle/ 里的文件一样），然后运行",
+out = ["# write the scripts to /kaggle/working/stage2/ (same content as the files in kaggle/ of the repo), then run",
        "import os", 'os.makedirs("/kaggle/working/stage2", exist_ok=True)']
 for f in others + [main]:
     src = open(f).read()

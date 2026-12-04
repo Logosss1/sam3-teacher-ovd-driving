@@ -1,9 +1,9 @@
-"""附加分析 1：CODA 上的失败是“没看见”还是“叫不出名字”。
+"""Extra analysis: are failures on CODA "not seen" or "not named"?
 
-对每个人工标注框（IoU 0.5）：
-  named      有同类别的预测框（该类分数前 100 个里）
-  misnamed   没有同类框，但不分类别的前 100 个框（和 B4 的 AR-agnostic 同样处理）里有框住它的
-  not_found  两种都没有
+For each ground-truth box (IoU 0.5):
+  named      a prediction of the same class matches it (within that class's top 100)
+  misnamed   no same-class match, but one of the class-agnostic top 100 boxes (same processing as AR-agnostic) covers it
+  not_found  neither
 python scripts/naming.py --models gdino_p0 owlv2_p0 sam3_p0 gdino_p1
 """
 import argparse
@@ -31,7 +31,7 @@ def analyze(preds, gt_by, meta, novel):
     by = defaultdict(list)
     for p in preds:
         by[p["image_id"]].append(p)
-    rows = []  # 每个标注框一行
+    rows = []  # one row per ground-truth box
     for iid, gts in gt_by.items():
         ps = by.get(iid, [])
         g = xyxy([a["bbox"] for a in gts])
@@ -51,7 +51,7 @@ def analyze(preds, gt_by, meta, novel):
                 elif hit_agn[k]:
                     kind = "misnamed"
                     ov = (box_iou(g[k:k + 1], b)[0] >= 0.5).nonzero().flatten()
-                    wrong = int(c[ov[s[ov].argmax()]]) if len(ov) else None  # 框住它的最高分框叫成了什么
+                    wrong = int(c[ov[s[ov].argmax()]]) if len(ov) else None  # what the top-scoring covering box called it
             m = meta[iid]
             w, h = a["bbox"][2], a["bbox"][3]
             size = "small" if w * h < 32 ** 2 else "medium" if w * h < 96 ** 2 else "large"

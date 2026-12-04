@@ -1,4 +1,4 @@
-"""D4：从 pseudo_F1.json 里用种子 0 随机挑 10 张图，画出伪标签框。本地没有 BDD 训练图，只从原始 zip 里取这 10 张。"""
+"""Pick 10 random images (seed 0) from pseudo_F1.json and draw the pseudo-label boxes. Only these 10 images are read from the original zip."""
 import random
 import sys
 from pathlib import Path

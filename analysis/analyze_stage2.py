@@ -1,10 +1,10 @@
-"""阶段二汇总：所有模型的指标表 + 按评测图像重采样的 bootstrap 置信区间（各模型用同一批重采样，可做配对比较）。
+"""Stage-two summary: metric table for all models + bootstrap confidence intervals over evaluation images (same resamples for every model, so differences are paired).
 
-用法：
-  ../ovd-local/.venv/bin/python analyze_stage2.py --check      只核对：权重全为 1 时要和 eval.py 存下来的结果一致
-  ../ovd-local/.venv/bin/python analyze_stage2.py --B 1000     跑 bootstrap，写 results/stage2_summary/
-做法：pycocotools 先对每张图做一次匹配（evaluate），之后每次重采样只是给每张图一个出现次数，
-按这个次数加权重算 PR 曲线，和把图复制多份再评测等价，但不用重复匹配。
+Usage:
+  ../ovd-local/.venv/bin/python analyze_stage2.py --check      check only: with all weights 1 the numbers must match what eval.py saved
+  ../ovd-local/.venv/bin/python analyze_stage2.py --B 1000     run the bootstrap, write results/stage2_summary/
+How: pycocotools matches each image once (evaluate); each resample then just gives every image a count,
+and the PR curve is recomputed with these weights. Same as duplicating images and re-evaluating, without re-matching.
 """
 import argparse
 import contextlib
@@ -25,13 +25,13 @@ import common  # noqa: E402
 common.REPO = L
 common.SCRATCH = L
 common.DATA = L / "data"
-import eval as ev  # noqa: E402  和 Kaggle 上用的是同一份 eval.py
+import eval as ev  # noqa: E402  same eval.py as used on Kaggle
 from pycocotools.cocoeval import COCOeval  # noqa: E402
 
 R = K / "results"
 OUT = R / "stage2_summary"
 A, B_, C_, V5 = R / "stage2b_run_a" / "ovd-driving", R / "stage2b_run_b" / "ovd-driving", R, R / "stage2_v5"
-# 模型名 -> (预测框目录, eval.py 结果目录)
+# model name -> (predictions dir, eval.py results dir)
 MODELS = {
     "zero-shot": (R / "preds", L / "results", "gdino"),
     "F0": (A / "preds", A / "results", "lora_F0"),
@@ -43,7 +43,7 @@ MODELS = {
     "rand20_s0": (B_ / "preds", B_ / "results", "lora_rand20"),
     "rand20_s1": (B_ / "preds", B_ / "results", "lora_rand20_s1"),
     "rand20_s2": (B_ / "preds", B_ / "results", "lora_rand20_s2"),
-    # 同样的数据和种子重复训练的两个，只用来看两次运行之间的波动
+    # two reruns with the same data and seed, only to see run-to-run noise
     "bot20_rerun": (A / "preds", A / "results", "lora_bot20"),
     "rand20_s0_rerun": (A / "preds", A / "results", "lora_rand20"),
 }
@@ -51,7 +51,7 @@ REC = np.linspace(0, 1, 101)
 
 
 def collect(gt, dts, cat_ids, need_curve):
-    """每张图匹配一次。返回每个类别的：每张图的有效 GT 数、每张图的 TP 数（各 IoU 阈值），要 AP 时再加按分数排好的检测。"""
+    """Match each image once. Per category: valid GT count per image, TP count per image (each IoU threshold), plus score-sorted detections when AP is needed."""
     dt = gt.loadRes(dts)
     with contextlib.redirect_stdout(io.StringIO()):
         E = COCOeval(gt, dt, "bbox")
@@ -65,7 +65,7 @@ def collect(gt, dts, cat_ids, need_curve):
         npig, tpc = np.zeros(I), np.zeros((T, I))
         sc, im, tp, fp = [], [], [], []
         for i in range(I):
-            e = E.evalImgs[k * NA * I + i]   # 面积档 0 = all
+            e = E.evalImgs[k * NA * I + i]   # area range 0 = all
             if e is None:
                 continue
             npig[i] = (np.asarray(e["gtIgnore"]) == 0).sum()
@@ -90,7 +90,7 @@ def collect(gt, dts, cat_ids, need_curve):
 
 
 def recall(cats, w):
-    """[类别数, T]：每个类别在各 IoU 阈值下的召回；这次重采样里没有 GT 的类别是 nan。"""
+    """[num categories, T]: recall of each category at each IoU threshold; nan for categories with no GT in this resample."""
     out = []
     for c in cats:
         n = (w * c["npig"]).sum()
@@ -99,7 +99,7 @@ def recall(cats, w):
 
 
 def ap(cats, w):
-    """[类别数, T]：和 COCOeval.accumulate 一样的 101 点插值 AP，只是每张图带权重。"""
+    """[num categories, T]: 101-point interpolated AP as in COCOeval.accumulate, but with per-image weights."""
     out = []
     for c in cats:
         n = (w * c["npig"]).sum()
@@ -124,7 +124,7 @@ def ap(cats, w):
 def load(name):
     pd, _, tag = MODELS[name]
     data = {}
-    # BDD：9 类
+    # BDD: 9 classes
     gt = ev.coco_from_dict(common.load_json(common.DATA / "bdd100k" / "bdd_val2k.json"))
     data["bdd"] = collect(gt, common.load_json(pd / f"bdd_{tag}_p0.json"), ev.BDD9, True)
     # CODA
@@ -163,11 +163,11 @@ def work(args):
     point = metrics(data, np.ones(nb), np.ones(nc))
     ref = stored(name)
     err = max(abs(point[k] - ref[k]) for k in point)
-    print(f"[{name}] 核对：和 eval.py 结果最大相差 {err:.2e}（{time.time() - t0:.0f} 秒）", flush=True)
+    print(f"[{name}] check: max diff vs eval.py {err:.2e} ({time.time() - t0:.0f} s)", flush=True)
     assert err < 1e-9, (name, point, ref)
     if check:
         return name, point, None
-    rb, rc = np.random.default_rng(0), np.random.default_rng(1)   # 所有模型同一批重采样
+    rb, rc = np.random.default_rng(0), np.random.default_rng(1)   # same resamples for all models
     WB = rb.multinomial(nb, np.full(nb, 1 / nb), size=B).astype(float)
     WC = rc.multinomial(nc, np.full(nc, 1 / nc), size=B).astype(float)
     boot = {k: np.zeros(B) for k in point}
@@ -176,7 +176,7 @@ def work(args):
             boot[k][b] = v
         if (b + 1) % 100 == 0:
             el = time.time() - t0
-            print(f"[{name}] bootstrap {b + 1}/{B}，已 {el / 60:.1f} 分钟，约还要 {el / (b + 1) * (B - b - 1) / 60:.1f} 分钟", flush=True)
+            print(f"[{name}] bootstrap {b + 1}/{B}, {el / 60:.1f} min elapsed, about {el / (b + 1) * (B - b - 1) / 60:.1f} min left", flush=True)
     return name, point, boot
 
 
@@ -202,7 +202,7 @@ if __name__ == "__main__":
     boot = {n: b for n, _, b in res}
     keys = list(next(iter(point.values())))
     np.savez_compressed(OUT / "bootstrap_samples.npz", **{f"{n}|{k}": boot[n][k] for n in boot for k in keys})
-    summ = {"B": a.B, "note": "95% 区间 = 按评测图像重采样的百分位区间；差值是配对的（同一批重采样）",
+    summ = {"B": a.B, "note": "95% interval = percentile interval from resampling evaluation images; differences are paired (same resamples)",
             "models": {n: {k: {"value": float(point[n][k]), "ci95": ci(boot[n][k])} for k in keys} for n in names}}
     rm = {k: np.mean([boot[f"rand20_s{i}"][k] for i in range(3)], 0) for k in keys} if all(f"rand20_s{i}" in boot for i in range(3)) else None
     pairs = [("F1", "zero-shot"), ("F1", "S"), ("F1", "F0"), ("F2", "F1"), ("S", "zero-shot"), ("F0", "zero-shot"),
@@ -218,10 +218,10 @@ if __name__ == "__main__":
                                                  "frac_boot_gt0": float((get(x, k) - get(y, k) > 0).mean())} for k in keys}
     json.dump(summ, open(OUT / "summary_ci.json", "w"), indent=2, ensure_ascii=False)
     f3 = lambda v: f"{v:.3f}"
-    lines = ["| 模型 | " + " | ".join(keys) + " |", "|---|" + "---|" * len(keys)]
+    lines = ["| Model | " + " | ".join(keys) + " |", "|---|" + "---|" * len(keys)]
     for n in names:
         lines.append(f"| {n} | " + " | ".join(f"{f3(point[n][k])} [{f3(ci(boot[n][k])[0])}, {f3(ci(boot[n][k])[1])}]" for k in keys) + " |")
-    lines += ["", "配对差值（95% 区间不含 0 记 *）", "", "| 比较 | " + " | ".join(keys) + " |", "|---|" + "---|" * len(keys)]
+    lines += ["", "Paired differences (* = 95% interval excludes 0)", "", "| Comparison | " + " | ".join(keys) + " |", "|---|" + "---|" * len(keys)]
     for nm, d in summ["paired_diff"].items():
         cell = lambda v: f"{v['diff']:+.3f} [{v['ci95'][0]:+.3f}, {v['ci95'][1]:+.3f}]" + ("*" if v["ci95"][0] > 0 or v["ci95"][1] < 0 else "")
         lines.append(f"| {nm} | " + " | ".join(cell(d[k]) for k in keys) + " |")

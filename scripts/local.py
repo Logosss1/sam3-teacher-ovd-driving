@@ -1,5 +1,5 @@
-"""在 Mac 上跑集群的脚本：只把 common 里的路径换成本地目录，脚本本身不改。
-用法：python scripts/local.py eval.py --dataset bdd --preds preds/x.json --out results/x.json
+"""Run the cluster scripts on a local machine: only the paths in common are swapped for local dirs, the scripts are unchanged.
+Usage: python scripts/local.py eval.py --dataset bdd --preds preds/x.json --out results/x.json
 """
 import runpy
 import sys

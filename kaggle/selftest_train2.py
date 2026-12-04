@@ -1,4 +1,4 @@
-"""kaggle_train2.py 的本地自检：用假的训练和出框命令，把调度、续跑、跳过、到时间退出、进度行都走一遍。
+"""Local self-test of kaggle_train2.py: with fake training and inference commands, exercise scheduling, resume, skip, time-budget exit and progress lines.
 python3 selftest_train2.py"""
 import json, os, shutil, sys, tempfile, time, types
 from pathlib import Path
@@ -18,17 +18,17 @@ exec(compile(src, "kaggle_train2.py", "exec"), m.__dict__)
 for d in (m.CKPT, m.LOGS, m.REPO / "preds"):
     d.mkdir(parents=True, exist_ok=True)
 m.HEARTBEAT_S = 1
-# 假训练：打几行进度；名字里带 S 的模拟到时间（退出码 3，留下断点），bot20 模拟报错
+# fake training: print a few progress lines; names with S simulate the time budget (exit code 3, checkpoint left), bot20 simulates an error
 fake = tmp / "fake_train.sh"
 fake.write_text('''name=$1; ck=$2
-for i in 50 100 150; do echo "[train] $i/150 loss 1.2345 0.01 s/步 显存 9.50 GB"; sleep 0.7; done
+for i in 50 100 150; do echo "[train] $i/150 loss 1.2345 0.01 s/step mem 9.50 GB"; sleep 0.7; done
 if [ "$name" = lora_S ]; then mkdir -p $ck/${name}_state; echo '{"step": 100}' > $ck/${name}_state/step.json; echo TIME_BUDGET; exit 3; fi
-if [ "$name" = lora_bot20 ]; then echo "Traceback: 假的报错"; exit 1; fi
+if [ "$name" = lora_bot20 ]; then echo "Traceback: fake error"; exit 1; fi
 mkdir -p $ck/$name $ck/${name}_adapter; echo '{}' > $ck/$name/config.json; echo RELOAD_OK
 ''')
 m.train_cmd = lambda name, labels, extra="": f"sh {fake} {name} {m.CKPT}"
 m.infer_cmd = lambda ckpt, images, img_dir, classes, out: f"sleep 0.5; printf 'infer 10%%\\rinfer 100%%\\r'; echo '[]' > {out}"
-# lora_top20 假装上一版已经做完
+# pretend lora_top20 finished in the previous version
 for tag in ("coda", "bdd"):
     (m.REPO / "preds" / f"{tag}_lora_top20_p0.json").write_text("[]")
 m.setup = lambda: None

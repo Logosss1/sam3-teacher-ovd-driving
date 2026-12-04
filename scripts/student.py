@@ -1,7 +1,7 @@
-"""对照 S：学生自训练。用 Grounding DINO 自己在 5,000 张训练图上的框当伪标签，过滤方式和 F1 一样（只看分数）。
+"""Control S: student self-training. Grounding DINO's own boxes on the 5,000 training images are the pseudo-labels, filtered like F1 (score only).
 
-三个模型分数尺度不同，所以分数线不照搬 0.5，而是选到框数和 F1 最接近（收尾同 F1：同类 NMS 0.5，每图最多 100 个）。
-python scripts/student.py     # 输出 preds/pseudo_S.json 和 results/pseudo_student.json
+Score scales differ across models, so instead of reusing 0.5 the threshold is chosen to match F1's box count (same cleanup as F1: per-class NMS 0.5, at most 100 per image).
+python scripts/student.py     # writes preds/pseudo_S.json and results/pseudo_student.json
 """
 import sys
 from collections import Counter, defaultdict
@@ -23,7 +23,7 @@ if __name__ == "__main__":
     by = defaultdict(list)
     for p in load_json(repo / "preds" / "pseudo_gdino_raw.json"):
         by[p["image_id"]].append(p)
-    kept = {}  # 每张图先做同类 NMS，之后只按分数线截
+    kept = {}  # per-class NMS per image first, then only the score threshold
     for i, ps in by.items():
         b = torch.tensor([p["bbox"] for p in ps], dtype=torch.float32)
         b[:, 2:] += b[:, :2]
@@ -35,7 +35,7 @@ if __name__ == "__main__":
         return sum(min(MAX_PER_IMG, sum(1 for p in v if p["score"] >= t)) for v in kept.values())
 
     lo, hi = 0.0, 1.0
-    for _ in range(40):  # 分数线越高框越少，二分
+    for _ in range(40):  # higher threshold means fewer boxes: bisection
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if count(mid) > target else (lo, mid)
     thr = round(hi, 4)

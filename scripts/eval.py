@@ -1,4 +1,4 @@
-"""B3 / B4：BDD100K 各切片指标和 CODA 官方指标。
+"""Evaluation: BDD100K metrics per slice and the official CODA metrics.
 
 python scripts/eval.py --dataset bdd  --preds preds/bdd_gdino_p0.json  --out results/bdd_gdino_p0.json
 python scripts/eval.py --dataset coda --preds preds/coda_gdino_p0.json --out results/coda_gdino_p0.json
@@ -19,7 +19,7 @@ from pycocotools.cocoeval import COCOeval
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import DATA, REPO, load_json, save_json  # noqa: E402
 
-BDD9 = [1, 2, 3, 4, 5, 7, 8, 9, 10]  # 去掉 train(6)，汇总指标只对 9 类平均
+BDD9 = [1, 2, 3, 4, 5, 7, 8, 9, 10]  # drop train(6); summary metrics average over 9 classes
 ADVERSE = {"rainy", "snowy", "foggy"}
 
 
@@ -46,7 +46,7 @@ def run_eval(gt, dts, img_ids=None, cat_ids=None):
 
 
 def per_class_ap(E, iou=None):
-    """precision[T,R,K,A,M]；iou=None 为 0.5:0.95 平均，iou=0.5 取第 0 个阈值。A=all, M=100。"""
+    """precision[T,R,K,A,M]; iou=None averages 0.5:0.95, iou=0.5 takes threshold 0. A=all, M=100."""
     p = E.eval["precision"]
     p = p[0:1] if iou == 0.5 else p
     out = {}
@@ -79,7 +79,7 @@ def eval_bdd(preds):
             if cnt["boxes_per_class"].get(str(c), 0) == 0:
                 zero_slices.append(f"{slice_name}:{names[c]}")
 
-    # 全部
+    # all
     E = run_eval(gt, preds, all_ids, BDD9)
     cnt = counts(gt_d, all_ids, BDD9); note_zero("all", cnt)
     res["all"] = {"AP": E.stats[0], "AP50": E.stats[1], "AR100": E.stats[8],
@@ -89,18 +89,18 @@ def eval_bdd(preds):
     c10 = counts(gt_d, all_ids, list(names))["boxes_per_class"]
     res["per_class_all_10cls"] = {names[c]: {"AP": ap[c], "AP50": ap50[c], "n_boxes": c10.get(str(c), 0)}
                                   for c in names}
-    # 时段 / 天气
+    # time of day / weather
     for nm, ids in [("daytime", by("timeofday", {"daytime"})), ("night", by("timeofday", {"night"})),
                     ("clear", by("weather", {"clear"})), ("adverse_weather", by("weather", ADVERSE))]:
         E = run_eval(gt, preds, ids, BDD9)
         cnt = counts(gt_d, ids, BDD9); note_zero(nm, cnt)
         res[nm] = {"AP": E.stats[0], "AP50": E.stats[1], **cnt}
-    # 小 / 中 / 大（pycocotools 自带）
+    # small / medium / large (built into pycocotools)
     A = lambda lo, hi: (lambda a: lo <= a["area"] < hi)
     for nm, f in [("small", A(0, 32 ** 2)), ("medium", A(32 ** 2, 96 ** 2)), ("large", A(96 ** 2, 1e10))]:
         cnt = counts(gt_d, all_ids, BDD9, f); note_zero(nm, cnt)
         res[nm] = {"AP": res["all"]["AP" + nm[0]], **cnt}
-    # 遮挡：不属于切片的框设为 iscrowd=1（不删除）
+    # occlusion: boxes outside the slice get iscrowd=1 (not removed)
     for nm, occ in [("occluded", True), ("not_occluded", False)]:
         d = copy.deepcopy(gt_d)
         for a in d["annotations"]:
@@ -115,7 +115,7 @@ def eval_bdd(preds):
 
 # ---------------- CODA ----------------
 def agnostic(preds, topk=100):
-    """类别全改成 1，每张图不分类别 NMS(IoU 0.5)，取前 100。"""
+    """Set every category to 1, class-agnostic NMS (IoU 0.5) per image, keep the top 100."""
     from torchvision.ops import nms
     by_img = defaultdict(list)
     for p in preds:

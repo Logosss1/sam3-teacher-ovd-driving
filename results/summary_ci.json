@@ -1,6 +1,6 @@
 {
   "B": 1000,
-  "note": "95% 区间 = 按评测图像重采样的百分位区间；差值是配对的（同一批重采样）",
+  "note": "95% interval = percentile interval from resampling evaluation images; differences are paired (same resamples)",
   "models": {
     "zero-shot": {
       "BDD AP": {

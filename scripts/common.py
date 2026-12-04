@@ -1,4 +1,4 @@
-"""共用工具：路径、JSON 读写、框格式转换、画框、加载 Grounding DINO（带框头检查）。"""
+"""Shared utilities: paths, JSON I/O, box format conversion, drawing, loading Grounding DINO (with box-head check)."""
 import json
 import os
 from pathlib import Path
@@ -25,14 +25,14 @@ def save_json(obj, p, indent=None):
     os.replace(tmp, p)
 
 
-# ---------- 框格式 ----------
+# ---------- box formats ----------
 def cxcywh_to_xyxy(b):
     cx, cy, w, h = b.unbind(-1)
     return torch.stack([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2], -1)
 
 
 def clip_xyxy_to_xywh(boxes, W, H):
-    """xyxy 像素框 -> 裁到图内 -> [x, y, w, h]；返回 (xywh, keep_mask)，丢掉宽或高 <= 0 的框。"""
+    """xyxy pixel boxes -> clip to image -> [x, y, w, h]; returns (xywh, keep_mask), dropping boxes with width or height <= 0."""
     b = boxes.clone()
     b[:, 0::2] = b[:, 0::2].clamp(0, W)
     b[:, 1::2] = b[:, 1::2].clamp(0, H)
@@ -43,7 +43,7 @@ def clip_xyxy_to_xywh(boxes, W, H):
     return xywh, keep
 
 
-# ---------- 画框 ----------
+# ---------- drawing ----------
 def draw_boxes(img_path, boxes_xywh, labels, out_path, scores=None):
     import matplotlib
     matplotlib.use("Agg")
@@ -77,21 +77,21 @@ def _gdino_ckpt_file(path):
 
 
 def check_gdino_box_head(model, path):
-    """PLAN A7 第 1 条的断言。通过返回 True，否则抛 AssertionError。"""
+    """Box-head check. Returns True if it passes, raises AssertionError otherwise."""
     from safetensors import safe_open
     f = safe_open(_gdino_ckpt_file(path), "pt")
     keys = list(f.keys())
     k = next(k for k in ("bbox_embed.0.layers.0.weight",
                          "model.decoder.bbox_embed.0.layers.0.weight") if k in keys)
     assert torch.equal(model.bbox_embed[0].layers[0].weight.detach().cpu(), f.get_tensor(k)), \
-        "bbox_embed[0] 权重和 checkpoint 不一致"
+        "bbox_embed[0] weights differ from the checkpoint"
     assert model.model.decoder.bbox_embed[0].layers[0].weight is model.bbox_embed[5].layers[0].weight, \
-        "decoder.bbox_embed 和 model.bbox_embed 没有共享"
+        "decoder.bbox_embed and model.bbox_embed are not shared"
     return True
 
 
 def _repair_gdino_box_head(model, path):
-    """PLAN A7 退路：把 safetensors 里框头张量拷进 model.bbox_embed[0]，再让 decoder 共享。"""
+    """Fallback: copy the box-head tensors from the safetensors file into model.bbox_embed[0], then share them with the decoder."""
     from safetensors import safe_open
     f = safe_open(_gdino_ckpt_file(path), "pt")
     keys = list(f.keys())
@@ -111,10 +111,10 @@ def load_gdino(path=GDINO_MID, device="cuda"):
     model = AutoModelForZeroShotObjectDetection.from_pretrained(path).to(device).eval()
     try:
         check_gdino_box_head(model, path)
-        print("[load_gdino] 框头检查通过")
+        print("[load_gdino] box-head check passed")
     except AssertionError as e:
-        print(f"[load_gdino] 框头检查失败（{e}），执行退路修复")
+        print(f"[load_gdino] box-head check failed ({e}), applying the fallback fix")
         _repair_gdino_box_head(model, path)
         check_gdino_box_head(model, path)
-        print("[load_gdino] 修复后框头检查通过")
+        print("[load_gdino] box-head check passed after the fix")
     return proc, model

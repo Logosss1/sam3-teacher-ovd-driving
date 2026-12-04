@@ -1,8 +1,8 @@
-"""附加 4：按三个模型的分歧给 5,000 张训练图排序，取分歧最大的 20%、最小的 20% 和随机 20%（种子 0、1、2）。
+"""Image selection: rank the 5,000 training images by disagreement among the three models; take the top 20%, bottom 20% and a random 20% (seeds 0, 1, 2).
 
-每张图：每个模型先做不分类别的 NMS(IoU 0.5)，取分数最高的 20 个框（三个模型分数尺度不同，所以不用分数线）。
-一个模型的一个框，在另一个模型的 20 个框里有 IoU >= 0.5 的，算“被认同”。
-分歧 = 1 - 被认同的次数 / 比较的总次数（六个方向的两两比较都算）。不看类别，只看有没有框到同一个东西。
+Per image: class-agnostic NMS (IoU 0.5) for each model, keep the top 20 boxes (score scales differ across models, so no score threshold).
+A box of one model is "agreed" if one of another model's 20 boxes has IoU >= 0.5 with it.
+Disagreement = 1 - agreed / compared (all six ordered model pairs). Classes are ignored; only whether the same thing is boxed.
 python scripts/disagree.py [--labels pseudo_F1]
 """
 import argparse
@@ -32,7 +32,7 @@ def top_boxes(ps):
 
 
 def image_score(boxes):
-    """boxes: 三个模型各自的 [n,4]。返回分歧，取值 0 到 1。"""
+    """boxes: one [n,4] per model. Returns disagreement in [0, 1]."""
     total = agree = 0
     for a in range(len(boxes)):
         for b in range(len(boxes)):
@@ -64,7 +64,7 @@ if __name__ == "__main__":
     random.seed(0)
     rnd = random.sample(ids, k)
     sets = [("top20", top), ("bot20", bot), ("rand20", rnd)]
-    for seed in (1, 2):   # 随机组多两个种子，看随机波动有多大
+    for seed in (1, 2):   # two more seeds for the random split, to see the random variation
         sets.append((f"rand20_s{seed}", random.Random(seed).sample(ids, k)))
     stats = {"topk": TOPK, "iou": IOU, "labels": a.labels, "n_images": len(ids), "n_selected": k,
              "mean_disagreement_all": sum(sc.values()) / len(ids)}

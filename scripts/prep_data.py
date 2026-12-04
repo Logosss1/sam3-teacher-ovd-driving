@@ -1,7 +1,7 @@
-"""A6：把 BDD100K 和 CODA 标注整理成 COCO 格式，抽样，统计切片，画 sanity 图。
+"""Data prep: convert BDD100K and CODA annotations to COCO format, sample, count slices, draw sanity images.
 
-python scripts/prep_data.py --part bdd  --bdd-labels <zip 或 json> --bdd-val-dir <val 图目录> --bdd-train-dir <train 图目录>
-python scripts/prep_data.py --part coda --coda-img-dir <jpg 目录> --coda-ann <annotations.json>
+python scripts/prep_data.py --part bdd  --bdd-labels <zip or json> --bdd-val-dir <val image dir> --bdd-train-dir <train image dir>
+python scripts/prep_data.py --part coda --coda-img-dir <jpg dir> --coda-ann <annotations.json>
 """
 import argparse
 import json
@@ -32,9 +32,9 @@ def sample(names, k):
 
 # ---------------- BDD100K ----------------
 def read_bdd_val_frames(path):
-    """返回 (layout, [{name, attributes, labels:[{category, attributes, box2d}]}])，只读 val 部分。"""
+    """Returns (layout, [{name, attributes, labels:[{category, attributes, box2d}]}]); reads the val part only."""
     def norm_2018_file(d):
-        assert "attributes" in d, "布局二：文件缺少 attributes"
+        assert "attributes" in d, "layout 2: file has no attributes"
         objs = d["frames"][0]["objects"] if d.get("frames") else []
         name = d["name"] if d["name"].endswith(".jpg") else d["name"] + ".jpg"
         return {"name": name, "attributes": d["attributes"],
@@ -53,7 +53,7 @@ def read_bdd_val_frames(path):
             return "layout3_merged_2018", json.loads(z.read(merged[0]))
         if per:
             return "layout2_per_image_2018", [norm_2018_file(json.loads(z.read(n))) for n in sorted(per)]
-        raise SystemExit(f"认不出标签布局，zip 内前 20 项：{names[:20]}")
+        raise SystemExit(f"unknown label layout, first 20 zip entries: {names[:20]}")
     d = load_json(path)
     layout = "layout3_merged_2018" if "labels_images_val" in str(path) else "layout1_det_val"
     return layout, d
@@ -61,14 +61,14 @@ def read_bdd_val_frames(path):
 
 def prep_bdd(a):
     layout, frames = read_bdd_val_frames(a.bdd_labels)
-    print(f"[bdd] 标签布局 {layout}，val 帧数 {len(frames)}")
+    print(f"[bdd] label layout {layout}, {len(frames)} val frames")
     cat2id = {n: i + 1 for i, n in enumerate(BDD_CLASSES)}
     save_json([{"id": cat2id[n], "name": n, "prompt": n} for n in BDD_CLASSES],
               REPO / "configs" / "classes_bdd.json", indent=1)
 
     by_name = {fr["name"]: fr for fr in frames}
     val_jpgs = sorted(f for f in os.listdir(a.bdd_val_dir) if f.endswith(".jpg"))
-    # 三项检查
+    # three checks
     missing = [n for n in val_jpgs if n not in by_name]
     no_attr = [n for n, fr in by_name.items()
                if "weather" not in fr.get("attributes", {}) or "timeofday" not in fr.get("attributes", {})]
@@ -76,7 +76,7 @@ def prep_bdd(a):
     no_occ = sum(1 for l in boxes if "occluded" not in (l.get("attributes") or {}))
     checks = {"val_jpgs": len(val_jpgs), "val_jpgs_without_label": len(missing),
               "frames_without_weather_or_timeofday": len(no_attr), "boxes_without_occluded": no_occ}
-    print("[bdd] 检查", checks)
+    print("[bdd] checks", checks)
     assert len(val_jpgs) == 10000 and not missing and not no_attr and no_occ == 0, checks
 
     val_names = sample(val_jpgs, 2000)
@@ -133,7 +133,7 @@ def prep_bdd(a):
         draw_boxes(f"{a.bdd_val_dir}/{im['file_name']}", [x["bbox"] for x in aa],
                    [id2name[x["category_id"]] for x in aa],
                    REPO / "figures" / "sanity_gt" / f"bdd_{Path(im['file_name']).stem}.jpg")
-    print("[bdd] 完成", stats)
+    print("[bdd] done", stats)
 
 
 # ---------------- CODA ----------------
@@ -159,14 +159,14 @@ def prep_coda(a):
     fine = len(present) > 7
     if fine:
         names = {c["id"]: c["name"] for c in ann["categories"]}
-        got = [names.get(i, "<缺失>").lower() for i in range(1, 8)]
+        got = [names.get(i, "<missing>").lower() for i in range(1, 8)]
         n_common = sum(1 for x in ann["annotations"] if 1 <= x["category_id"] <= 7)
         ok = (got == CODA_COMMON and n_common == len(common["annotations"])
               and len(ann["annotations"]) == len(agn["annotations"]))
         if not ok and a.accept_coda_check:
-            print("[coda] 核对未完全通过（tram 缺失），用户 2026-12-01 确认按通过处理")
+            print("[coda] check not fully passed (tram missing), accepted via --accept-coda-check")
         elif not ok:
-            print("[coda] 核对失败，停下问用户。", {"id1-7 名字": got, "id1-7 框数": n_common, "common 标注数": len(common["annotations"]), "总框数": len(ann["annotations"]), "agnostic 标注数": len(agn["annotations"])})
+            print("[coda] check failed, stopping.", {"id1-7 names": got, "id1-7 boxes": n_common, "common annotations": len(common["annotations"]), "total boxes": len(ann["annotations"]), "agnostic annotations": len(agn["annotations"])})
             raise SystemExit(2)
         classes = []
         for cid in present:
@@ -200,7 +200,7 @@ def prep_coda(a):
         draw_boxes(f"{a.coda_img_dir}/{Path(im['file_name']).name}", [x["bbox"] for x in aa],
                    [id2name.get(x["category_id"], str(x["category_id"])) for x in aa],
                    REPO / "figures" / "sanity_gt" / f"coda_{Path(im['file_name']).stem}.jpg")
-    print(f"[coda] 完成：细分类别={fine}，类别 {len(classes)} 个，框 {len(anns)} 个，jpg {len(jpgs)} 张")
+    print(f"[coda] done: fine={fine}, {len(classes)} classes, {len(anns)} boxes, {len(jpgs)} jpgs")
 
 
 if __name__ == "__main__":
@@ -209,6 +209,6 @@ if __name__ == "__main__":
     ap.add_argument("--bdd-labels"); ap.add_argument("--bdd-labels-url")
     ap.add_argument("--bdd-val-dir"); ap.add_argument("--bdd-train-dir")
     ap.add_argument("--coda-img-dir"); ap.add_argument("--coda-ann")
-    ap.add_argument("--accept-coda-check", action="store_true", help="用户已确认：CODA categories 缺 id 5 (tram) 但框数核对一致，按通过处理")
+    ap.add_argument("--accept-coda-check", action="store_true", help="accept the check when CODA categories lack id 5 (tram) but box counts match")
     a = ap.parse_args()
     prep_bdd(a) if a.part == "bdd" else prep_coda(a)
