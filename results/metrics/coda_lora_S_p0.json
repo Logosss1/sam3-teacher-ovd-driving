@@ -1,0 +1,102 @@
+{
+  "AR-agnostic-corner": 0.6194063509477662,
+  "n_boxes_agnostic_corner": 16407,
+  "AR-agnostic": 0.5962899473490878,
+  "AP-agnostic": 0.3064975380764858,
+  "n_boxes_agnostic": 40835,
+  "AP-common": 0.23560777166590038,
+  "n_boxes_common": 26935,
+  "novel-recall@0.5": 0.7074328032540348,
+  "novel_per_class": {
+    "bicycle": {
+      "recall@0.5": 0.9098360655737705,
+      "n_boxes": 122
+    },
+    "moped": {
+      "recall@0.5": 0.44387755102040816,
+      "n_boxes": 392
+    },
+    "motorcycle": {
+      "recall@0.5": 1.0,
+      "n_boxes": 18
+    },
+    "stroller": {
+      "recall@0.5": 1.0,
+      "n_boxes": 24
+    },
+    "cart": {
+      "recall@0.5": 0.9176470588235294,
+      "n_boxes": 85
+    },
+    "construction_vehicle": {
+      "recall@0.5": 0.9680430879712747,
+      "n_boxes": 2785
+    },
+    "dog": {
+      "recall@0.5": 0.9592592592592593,
+      "n_boxes": 270
+    },
+    "barrier": {
+      "recall@0.5": 0.5233581584292485,
+      "n_boxes": 1477
+    },
+    "bollard": {
+      "recall@0.5": 0.15203073545554335,
+      "n_boxes": 1822
+    },
+    "sentry_box": {
+      "recall@0.5": 1.0,
+      "n_boxes": 12
+    },
+    "traffic_cone": {
+      "recall@0.5": 0.9568706118355065,
+      "n_boxes": 4985
+    },
+    "traffic_island": {
+      "recall@0.5": 0.0,
+      "n_boxes": 29
+    },
+    "traffic_light": {
+      "recall@0.5": 0.3611111111111111,
+      "n_boxes": 72
+    },
+    "traffic_sign": {
+      "recall@0.5": 0.6067415730337079,
+      "n_boxes": 445
+    },
+    "debris": {
+      "recall@0.5": 0.5106382978723404,
+      "n_boxes": 94
+    },
+    "suitcace": {
+      "recall@0.5": 0.8571428571428571,
+      "n_boxes": 21
+    },
+    "dustbin": {
+      "recall@0.5": 0.9813664596273292,
+      "n_boxes": 161
+    },
+    "concrete_block": {
+      "recall@0.5": 0.8367346938775511,
+      "n_boxes": 98
+    },
+    "machinery": {
+      "recall@0.5": 0.23076923076923078,
+      "n_boxes": 13
+    },
+    "garbage": {
+      "recall@0.5": 0.7941176470588235,
+      "n_boxes": 68
+    },
+    "plastic_bag": {
+      "recall@0.5": 0.90625,
+      "n_boxes": 32
+    },
+    "stone": {
+      "recall@0.5": 0.6477272727272727,
+      "n_boxes": 88
+    }
+  },
+  "preds_file": "preds/coda_lora_S_p0.json",
+  "n_pred_images": 4884
+}

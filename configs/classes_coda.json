@@ -1,0 +1,170 @@
+[
+ {
+  "id": 1,
+  "name": "pedestrian",
+  "prompt": "pedestrian",
+  "common": true
+ },
+ {
+  "id": 2,
+  "name": "cyclist",
+  "prompt": "cyclist",
+  "common": true
+ },
+ {
+  "id": 3,
+  "name": "car",
+  "prompt": "car",
+  "common": true
+ },
+ {
+  "id": 4,
+  "name": "truck",
+  "prompt": "truck",
+  "common": true
+ },
+ {
+  "id": 6,
+  "name": "tricycle",
+  "prompt": "tricycle",
+  "common": true
+ },
+ {
+  "id": 7,
+  "name": "bus",
+  "prompt": "bus",
+  "common": true
+ },
+ {
+  "id": 8,
+  "name": "bicycle",
+  "prompt": "bicycle",
+  "common": false
+ },
+ {
+  "id": 9,
+  "name": "moped",
+  "prompt": "moped",
+  "common": false
+ },
+ {
+  "id": 10,
+  "name": "motorcycle",
+  "prompt": "motorcycle",
+  "common": false
+ },
+ {
+  "id": 11,
+  "name": "stroller",
+  "prompt": "stroller",
+  "common": false
+ },
+ {
+  "id": 13,
+  "name": "cart",
+  "prompt": "cart",
+  "common": false
+ },
+ {
+  "id": 15,
+  "name": "construction_vehicle",
+  "prompt": "construction vehicle",
+  "common": false
+ },
+ {
+  "id": 17,
+  "name": "dog",
+  "prompt": "dog",
+  "common": false
+ },
+ {
+  "id": 19,
+  "name": "barrier",
+  "prompt": "barrier",
+  "common": false
+ },
+ {
+  "id": 20,
+  "name": "bollard",
+  "prompt": "bollard",
+  "common": false
+ },
+ {
+  "id": 22,
+  "name": "sentry_box",
+  "prompt": "sentry box",
+  "common": false
+ },
+ {
+  "id": 24,
+  "name": "traffic_cone",
+  "prompt": "traffic cone",
+  "common": false
+ },
+ {
+  "id": 25,
+  "name": "traffic_island",
+  "prompt": "traffic island",
+  "common": false
+ },
+ {
+  "id": 26,
+  "name": "traffic_light",
+  "prompt": "traffic light",
+  "common": false
+ },
+ {
+  "id": 27,
+  "name": "traffic_sign",
+  "prompt": "traffic sign",
+  "common": false
+ },
+ {
+  "id": 28,
+  "name": "debris",
+  "prompt": "debris",
+  "common": false
+ },
+ {
+  "id": 29,
+  "name": "suitcace",
+  "prompt": "suitcase",
+  "common": false
+ },
+ {
+  "id": 30,
+  "name": "dustbin",
+  "prompt": "dustbin",
+  "common": false
+ },
+ {
+  "id": 31,
+  "name": "concrete_block",
+  "prompt": "concrete block",
+  "common": false
+ },
+ {
+  "id": 32,
+  "name": "machinery",
+  "prompt": "machinery",
+  "common": false
+ },
+ {
+  "id": 38,
+  "name": "garbage",
+  "prompt": "garbage",
+  "common": false
+ },
+ {
+  "id": 40,
+  "name": "plastic_bag",
+  "prompt": "plastic bag",
+  "common": false
+ },
+ {
+  "id": 41,
+  "name": "stone",
+  "prompt": "stone",
+  "common": false
+ }
+]

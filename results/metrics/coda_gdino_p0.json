@@ -1,0 +1,102 @@
+{
+  "AR-agnostic-corner": 0.6234290241969891,
+  "n_boxes_agnostic_corner": 16407,
+  "AR-agnostic": 0.5967748255173257,
+  "AP-agnostic": 0.3208809943514114,
+  "n_boxes_agnostic": 40835,
+  "AP-common": 0.2411929903583624,
+  "n_boxes_common": 26935,
+  "novel-recall@0.5": 0.7270035375798409,
+  "novel_per_class": {
+    "bicycle": {
+      "recall@0.5": 0.9098360655737705,
+      "n_boxes": 122
+    },
+    "moped": {
+      "recall@0.5": 0.6479591836734694,
+      "n_boxes": 392
+    },
+    "motorcycle": {
+      "recall@0.5": 1.0,
+      "n_boxes": 18
+    },
+    "stroller": {
+      "recall@0.5": 0.9583333333333334,
+      "n_boxes": 24
+    },
+    "cart": {
+      "recall@0.5": 0.9529411764705882,
+      "n_boxes": 85
+    },
+    "construction_vehicle": {
+      "recall@0.5": 0.9770197486535009,
+      "n_boxes": 2785
+    },
+    "dog": {
+      "recall@0.5": 0.9555555555555556,
+      "n_boxes": 270
+    },
+    "barrier": {
+      "recall@0.5": 0.5531482735274205,
+      "n_boxes": 1477
+    },
+    "bollard": {
+      "recall@0.5": 0.29143798024149287,
+      "n_boxes": 1822
+    },
+    "sentry_box": {
+      "recall@0.5": 0.9166666666666666,
+      "n_boxes": 12
+    },
+    "traffic_cone": {
+      "recall@0.5": 0.9520561685055166,
+      "n_boxes": 4985
+    },
+    "traffic_island": {
+      "recall@0.5": 0.034482758620689655,
+      "n_boxes": 29
+    },
+    "traffic_light": {
+      "recall@0.5": 0.375,
+      "n_boxes": 72
+    },
+    "traffic_sign": {
+      "recall@0.5": 0.5348314606741573,
+      "n_boxes": 445
+    },
+    "debris": {
+      "recall@0.5": 0.6170212765957447,
+      "n_boxes": 94
+    },
+    "suitcace": {
+      "recall@0.5": 0.8571428571428571,
+      "n_boxes": 21
+    },
+    "dustbin": {
+      "recall@0.5": 0.9813664596273292,
+      "n_boxes": 161
+    },
+    "concrete_block": {
+      "recall@0.5": 0.8469387755102041,
+      "n_boxes": 98
+    },
+    "machinery": {
+      "recall@0.5": 0.23076923076923078,
+      "n_boxes": 13
+    },
+    "garbage": {
+      "recall@0.5": 0.7794117647058824,
+      "n_boxes": 68
+    },
+    "plastic_bag": {
+      "recall@0.5": 0.90625,
+      "n_boxes": 32
+    },
+    "stone": {
+      "recall@0.5": 0.7159090909090909,
+      "n_boxes": 88
+    }
+  },
+  "preds_file": "preds/coda_gdino_p0.json",
+  "n_pred_images": 4884
+}

@@ -1,0 +1,52 @@
+[
+ {
+  "id": 1,
+  "name": "pedestrian",
+  "prompt": "pedestrian"
+ },
+ {
+  "id": 2,
+  "name": "rider",
+  "prompt": "rider"
+ },
+ {
+  "id": 3,
+  "name": "car",
+  "prompt": "car"
+ },
+ {
+  "id": 4,
+  "name": "truck",
+  "prompt": "truck"
+ },
+ {
+  "id": 5,
+  "name": "bus",
+  "prompt": "bus"
+ },
+ {
+  "id": 6,
+  "name": "train",
+  "prompt": "train"
+ },
+ {
+  "id": 7,
+  "name": "motorcycle",
+  "prompt": "motorcycle"
+ },
+ {
+  "id": 8,
+  "name": "bicycle",
+  "prompt": "bicycle"
+ },
+ {
+  "id": 9,
+  "name": "traffic light",
+  "prompt": "traffic light"
+ },
+ {
+  "id": 10,
+  "name": "traffic sign",
+  "prompt": "traffic sign"
+ }
+]

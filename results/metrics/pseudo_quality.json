@@ -1,0 +1,242 @@
+{
+  "f1_thr": 0.5,
+  "agree_thr": 0.25,
+  "n_images": 2000,
+  "F0": {
+    "n_pseudo": 155738,
+    "n_gt": 36544,
+    "n_matched": 30593,
+    "precision": 0.19643889095789083,
+    "recall": 0.8371552101576182,
+    "per_class": {
+      "pedestrian": {
+        "n_pseudo": 19470,
+        "n_gt": 2609,
+        "n_matched": 2174,
+        "precision": 0.11165896250642013,
+        "recall": 0.8332694518972786
+      },
+      "rider": {
+        "n_pseudo": 2278,
+        "n_gt": 122,
+        "n_matched": 89,
+        "precision": 0.03906935908691835,
+        "recall": 0.7295081967213115
+      },
+      "car": {
+        "n_pseudo": 63744,
+        "n_gt": 20229,
+        "n_matched": 17394,
+        "precision": 0.27287274096385544,
+        "recall": 0.8598546640960997
+      },
+      "truck": {
+        "n_pseudo": 6995,
+        "n_gt": 863,
+        "n_matched": 779,
+        "precision": 0.11136526090064332,
+        "recall": 0.9026651216685979
+      },
+      "bus": {
+        "n_pseudo": 2256,
+        "n_gt": 328,
+        "n_matched": 295,
+        "precision": 0.13076241134751773,
+        "recall": 0.899390243902439
+      },
+      "train": {
+        "n_pseudo": 470,
+        "n_gt": 3,
+        "n_matched": 3,
+        "precision": 0.006382978723404255,
+        "recall": 1.0
+      },
+      "motorcycle": {
+        "n_pseudo": 1154,
+        "n_gt": 68,
+        "n_matched": 52,
+        "precision": 0.045060658578856154,
+        "recall": 0.7647058823529411
+      },
+      "bicycle": {
+        "n_pseudo": 882,
+        "n_gt": 230,
+        "n_matched": 156,
+        "precision": 0.17687074829931973,
+        "recall": 0.6782608695652174
+      },
+      "traffic light": {
+        "n_pseudo": 24518,
+        "n_gt": 5184,
+        "n_matched": 3666,
+        "precision": 0.14952279957582185,
+        "recall": 0.7071759259259259
+      },
+      "traffic sign": {
+        "n_pseudo": 33971,
+        "n_gt": 6908,
+        "n_matched": 5985,
+        "precision": 0.1761796826705131,
+        "recall": 0.8663867979154604
+      }
+    }
+  },
+  "F1": {
+    "n_pseudo": 30522,
+    "n_gt": 36544,
+    "n_matched": 23359,
+    "precision": 0.7653168206539546,
+    "recall": 0.639202057793345,
+    "per_class": {
+      "pedestrian": {
+        "n_pseudo": 2475,
+        "n_gt": 2609,
+        "n_matched": 1752,
+        "precision": 0.7078787878787879,
+        "recall": 0.6715216558068225
+      },
+      "rider": {
+        "n_pseudo": 177,
+        "n_gt": 122,
+        "n_matched": 70,
+        "precision": 0.3954802259887006,
+        "recall": 0.5737704918032787
+      },
+      "car": {
+        "n_pseudo": 15987,
+        "n_gt": 20229,
+        "n_matched": 13692,
+        "precision": 0.8564458622630887,
+        "recall": 0.6768500667358742
+      },
+      "truck": {
+        "n_pseudo": 1041,
+        "n_gt": 863,
+        "n_matched": 618,
+        "precision": 0.5936599423631124,
+        "recall": 0.7161066048667439
+      },
+      "bus": {
+        "n_pseudo": 394,
+        "n_gt": 328,
+        "n_matched": 242,
+        "precision": 0.6142131979695431,
+        "recall": 0.7378048780487805
+      },
+      "train": {
+        "n_pseudo": 17,
+        "n_gt": 3,
+        "n_matched": 3,
+        "precision": 0.17647058823529413,
+        "recall": 1.0
+      },
+      "motorcycle": {
+        "n_pseudo": 91,
+        "n_gt": 68,
+        "n_matched": 40,
+        "precision": 0.43956043956043955,
+        "recall": 0.5882352941176471
+      },
+      "bicycle": {
+        "n_pseudo": 140,
+        "n_gt": 230,
+        "n_matched": 94,
+        "precision": 0.6714285714285714,
+        "recall": 0.40869565217391307
+      },
+      "traffic light": {
+        "n_pseudo": 4496,
+        "n_gt": 5184,
+        "n_matched": 2625,
+        "precision": 0.5838523131672598,
+        "recall": 0.5063657407407407
+      },
+      "traffic sign": {
+        "n_pseudo": 5704,
+        "n_gt": 6908,
+        "n_matched": 4223,
+        "precision": 0.7403576437587658,
+        "recall": 0.6113202084539664
+      }
+    }
+  },
+  "F2": {
+    "n_pseudo": 48425,
+    "n_gt": 36544,
+    "n_matched": 24812,
+    "precision": 0.5123799690242643,
+    "recall": 0.6789623467600701,
+    "per_class": {
+      "pedestrian": {
+        "n_pseudo": 3115,
+        "n_gt": 2609,
+        "n_matched": 1791,
+        "precision": 0.5749598715890851,
+        "recall": 0.6864699118436183
+      },
+      "rider": {
+        "n_pseudo": 1358,
+        "n_gt": 122,
+        "n_matched": 82,
+        "precision": 0.060382916053019146,
+        "recall": 0.6721311475409836
+      },
+      "car": {
+        "n_pseudo": 18586,
+        "n_gt": 20229,
+        "n_matched": 14063,
+        "precision": 0.7566447863983644,
+        "recall": 0.6951900736566315
+      },
+      "truck": {
+        "n_pseudo": 3816,
+        "n_gt": 863,
+        "n_matched": 730,
+        "precision": 0.19129979035639413,
+        "recall": 0.8458864426419467
+      },
+      "bus": {
+        "n_pseudo": 1369,
+        "n_gt": 328,
+        "n_matched": 287,
+        "precision": 0.20964207450693936,
+        "recall": 0.875
+      },
+      "train": {
+        "n_pseudo": 408,
+        "n_gt": 3,
+        "n_matched": 3,
+        "precision": 0.007352941176470588,
+        "recall": 1.0
+      },
+      "motorcycle": {
+        "n_pseudo": 561,
+        "n_gt": 68,
+        "n_matched": 49,
+        "precision": 0.0873440285204991,
+        "recall": 0.7205882352941176
+      },
+      "bicycle": {
+        "n_pseudo": 377,
+        "n_gt": 230,
+        "n_matched": 121,
+        "precision": 0.3209549071618037,
+        "recall": 0.5260869565217391
+      },
+      "traffic light": {
+        "n_pseudo": 7172,
+        "n_gt": 5184,
+        "n_matched": 3098,
+        "precision": 0.43195761293920804,
+        "recall": 0.597608024691358
+      },
+      "traffic sign": {
+        "n_pseudo": 11663,
+        "n_gt": 6908,
+        "n_matched": 4588,
+        "precision": 0.3933807768155706,
+        "recall": 0.664157498552403
+      }
+    }
+  }
+}

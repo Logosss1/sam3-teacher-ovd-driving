@@ -1,0 +1,1335 @@
+{
+  "rule": "IoU>=0.5; named: same-class box in that class's top 100; misnamed: only in class-agnostic NMS top 100",
+  "gdino_p0": {
+    "all": {
+      "n_boxes": 40048,
+      "named": 0.8556482221334398,
+      "misnamed": 0.06994107071514183,
+      "not_found": 0.0744107071514183
+    },
+    "common": {
+      "n_boxes": 26935,
+      "named": 0.8892890291442361,
+      "misnamed": 0.03393354371635419,
+      "not_found": 0.07677742713940969
+    },
+    "novel": {
+      "n_boxes": 13113,
+      "named": 0.7865477007549759,
+      "misnamed": 0.14390299702585221,
+      "not_found": 0.06954930221917181
+    },
+    "novel_by_period": {
+      "dawn&dusk": {
+        "n_boxes": 542,
+        "named": 0.8228782287822878,
+        "misnamed": 0.13099630996309963,
+        "not_found": 0.046125461254612546
+      },
+      "daytime": {
+        "n_boxes": 10311,
+        "named": 0.7829502473086994,
+        "misnamed": 0.14489380273494326,
+        "not_found": 0.07215594995635728
+      },
+      "night": {
+        "n_boxes": 2260,
+        "named": 0.7942477876106194,
+        "misnamed": 0.1424778761061947,
+        "not_found": 0.06327433628318584
+      }
+    },
+    "novel_by_weather": {
+      "clear": {
+        "n_boxes": 8392,
+        "named": 0.7697807435653002,
+        "misnamed": 0.15896091515729266,
+        "not_found": 0.07125834127740706
+      },
+      "overcast": {
+        "n_boxes": 3887,
+        "named": 0.8224852071005917,
+        "misnamed": 0.11242603550295859,
+        "not_found": 0.0650887573964497
+      },
+      "rainy": {
+        "n_boxes": 802,
+        "named": 0.7880299251870324,
+        "misnamed": 0.13840399002493767,
+        "not_found": 0.07356608478802992
+      },
+      "snowy": {
+        "n_boxes": 32,
+        "named": 0.78125,
+        "misnamed": 0.15625,
+        "not_found": 0.0625
+      }
+    },
+    "novel_by_size": {
+      "large": {
+        "n_boxes": 3962,
+        "named": 0.9303382130237254,
+        "misnamed": 0.05502271580010096,
+        "not_found": 0.01463907117617365
+      },
+      "medium": {
+        "n_boxes": 5275,
+        "named": 0.8009478672985783,
+        "misnamed": 0.15393364928909953,
+        "not_found": 0.045118483412322274
+      },
+      "small": {
+        "n_boxes": 3876,
+        "named": 0.6199690402476781,
+        "misnamed": 0.22110423116615066,
+        "not_found": 0.15892672858617132
+      }
+    },
+    "per_class": {
+      "pedestrian": {
+        "n_boxes": 5343,
+        "named": 0.8268762867303013,
+        "misnamed": 0.02695115103874228,
+        "not_found": 0.1461725622309564
+      },
+      "cyclist": {
+        "n_boxes": 2285,
+        "named": 0.8166301969365427,
+        "misnamed": 0.10678336980306345,
+        "not_found": 0.07658643326039387
+      },
+      "car": {
+        "n_boxes": 15470,
+        "named": 0.9299935358758888,
+        "misnamed": 0.011506140917905625,
+        "not_found": 0.05850032320620556
+      },
+      "truck": {
+        "n_boxes": 2455,
+        "named": 0.894908350305499,
+        "misnamed": 0.05539714867617108,
+        "not_found": 0.04969450101832994
+      },
+      "tricycle": {
+        "n_boxes": 652,
+        "named": 0.6687116564417178,
+        "misnamed": 0.28067484662576686,
+        "not_found": 0.05061349693251534
+      },
+      "bus": {
+        "n_boxes": 730,
+        "named": 0.8890410958904109,
+        "misnamed": 0.03972602739726028,
+        "not_found": 0.07123287671232877
+      },
+      "bicycle": {
+        "n_boxes": 122,
+        "named": 0.9098360655737705,
+        "misnamed": 0.03278688524590164,
+        "not_found": 0.05737704918032787
+      },
+      "moped": {
+        "n_boxes": 392,
+        "named": 0.6479591836734694,
+        "misnamed": 0.32908163265306123,
+        "not_found": 0.02295918367346939
+      },
+      "motorcycle": {
+        "n_boxes": 18,
+        "named": 1.0,
+        "misnamed": 0.0,
+        "not_found": 0.0
+      },
+      "stroller": {
+        "n_boxes": 24,
+        "named": 0.9583333333333334,
+        "misnamed": 0.041666666666666664,
+        "not_found": 0.0
+      },
+      "cart": {
+        "n_boxes": 85,
+        "named": 0.9529411764705882,
+        "misnamed": 0.023529411764705882,
+        "not_found": 0.023529411764705882
+      },
+      "construction_vehicle": {
+        "n_boxes": 2785,
+        "named": 0.9770197486535009,
+        "misnamed": 0.010412926391382405,
+        "not_found": 0.012567324955116697
+      },
+      "dog": {
+        "n_boxes": 270,
+        "named": 0.9555555555555556,
+        "misnamed": 0.007407407407407408,
+        "not_found": 0.037037037037037035
+      },
+      "barrier": {
+        "n_boxes": 1477,
+        "named": 0.5538253215978335,
+        "misnamed": 0.36492890995260663,
+        "not_found": 0.08124576844955991
+      },
+      "bollard": {
+        "n_boxes": 1822,
+        "named": 0.29418221734357847,
+        "misnamed": 0.4319429198682766,
+        "not_found": 0.2738748627881449
+      },
+      "sentry_box": {
+        "n_boxes": 12,
+        "named": 0.9166666666666666,
+        "misnamed": 0.08333333333333333,
+        "not_found": 0.0
+      },
+      "traffic_cone": {
+        "n_boxes": 4985,
+        "named": 0.9532597793380141,
+        "misnamed": 0.018254764292878634,
+        "not_found": 0.02848545636910732
+      },
+      "traffic_island": {
+        "n_boxes": 29,
+        "named": 0.034482758620689655,
+        "misnamed": 0.896551724137931,
+        "not_found": 0.06896551724137931
+      },
+      "traffic_light": {
+        "n_boxes": 72,
+        "named": 0.375,
+        "misnamed": 0.4305555555555556,
+        "not_found": 0.19444444444444445
+      },
+      "traffic_sign": {
+        "n_boxes": 445,
+        "named": 0.5348314606741573,
+        "misnamed": 0.3797752808988764,
+        "not_found": 0.0853932584269663
+      },
+      "debris": {
+        "n_boxes": 94,
+        "named": 0.6170212765957447,
+        "misnamed": 0.20212765957446807,
+        "not_found": 0.18085106382978725
+      },
+      "suitcace": {
+        "n_boxes": 21,
+        "named": 0.8571428571428571,
+        "misnamed": 0.14285714285714285,
+        "not_found": 0.0
+      },
+      "dustbin": {
+        "n_boxes": 161,
+        "named": 0.9813664596273292,
+        "misnamed": 0.006211180124223602,
+        "not_found": 0.012422360248447204
+      },
+      "concrete_block": {
+        "n_boxes": 98,
+        "named": 0.8469387755102041,
+        "misnamed": 0.14285714285714285,
+        "not_found": 0.01020408163265306
+      },
+      "machinery": {
+        "n_boxes": 13,
+        "named": 0.23076923076923078,
+        "misnamed": 0.7692307692307693,
+        "not_found": 0.0
+      },
+      "garbage": {
+        "n_boxes": 68,
+        "named": 0.7794117647058824,
+        "misnamed": 0.1323529411764706,
+        "not_found": 0.08823529411764706
+      },
+      "plastic_bag": {
+        "n_boxes": 32,
+        "named": 0.90625,
+        "misnamed": 0.0625,
+        "not_found": 0.03125
+      },
+      "stone": {
+        "n_boxes": 88,
+        "named": 0.7159090909090909,
+        "misnamed": 0.20454545454545456,
+        "not_found": 0.07954545454545454
+      }
+    },
+    "novel_top_confusions": [
+      {
+        "gt": "bollard",
+        "called": "traffic_cone",
+        "n": 625
+      },
+      {
+        "gt": "barrier",
+        "called": "dustbin",
+        "n": 170
+      },
+      {
+        "gt": "barrier",
+        "called": "traffic_cone",
+        "n": 145
+      },
+      {
+        "gt": "barrier",
+        "called": "concrete_block",
+        "n": 108
+      },
+      {
+        "gt": "bollard",
+        "called": "concrete_block",
+        "n": 81
+      },
+      {
+        "gt": "moped",
+        "called": "motorcycle",
+        "n": 59
+      },
+      {
+        "gt": "bollard",
+        "called": "barrier",
+        "n": 51
+      },
+      {
+        "gt": "traffic_sign",
+        "called": "sentry_box",
+        "n": 44
+      },
+      {
+        "gt": "traffic_cone",
+        "called": "plastic_bag",
+        "n": 33
+      },
+      {
+        "gt": "traffic_sign",
+        "called": "concrete_block",
+        "n": 32
+      },
+      {
+        "gt": "traffic_sign",
+        "called": "bollard",
+        "n": 22
+      },
+      {
+        "gt": "barrier",
+        "called": "plastic_bag",
+        "n": 21
+      },
+      {
+        "gt": "traffic_cone",
+        "called": "dustbin",
+        "n": 21
+      },
+      {
+        "gt": "traffic_sign",
+        "called": "dustbin",
+        "n": 18
+      },
+      {
+        "gt": "traffic_sign",
+        "called": "barrier",
+        "n": 17
+      }
+    ]
+  },
+  "owlv2_p0": {
+    "all": {
+      "n_boxes": 40048,
+      "named": 0.900769077107471,
+      "misnamed": 0.017354174990011986,
+      "not_found": 0.08187674790251698
+    },
+    "common": {
+      "n_boxes": 26935,
+      "named": 0.8964544273250418,
+      "misnamed": 0.01232596992760349,
+      "not_found": 0.09121960274735474
+    },
+    "novel": {
+      "n_boxes": 13113,
+      "named": 0.9096316632349577,
+      "misnamed": 0.027682452528025623,
+      "not_found": 0.0626858842370167
+    },
+    "novel_by_period": {
+      "dawn&dusk": {
+        "n_boxes": 542,
+        "named": 0.9188191881918819,
+        "misnamed": 0.033210332103321034,
+        "not_found": 0.04797047970479705
+      },
+      "daytime": {
+        "n_boxes": 10311,
+        "named": 0.9140723499175638,
+        "misnamed": 0.02822228687809136,
+        "not_found": 0.05770536320434488
+      },
+      "night": {
+        "n_boxes": 2260,
+        "named": 0.8871681415929203,
+        "misnamed": 0.023893805309734513,
+        "not_found": 0.08893805309734513
+      }
+    },
+    "novel_by_weather": {
+      "clear": {
+        "n_boxes": 8392,
+        "named": 0.9071734985700667,
+        "misnamed": 0.028598665395614873,
+        "not_found": 0.06422783603431839
+      },
+      "overcast": {
+        "n_boxes": 3887,
+        "named": 0.9140725495240546,
+        "misnamed": 0.024954978132235656,
+        "not_found": 0.0609724723437098
+      },
+      "rainy": {
+        "n_boxes": 802,
+        "named": 0.9139650872817955,
+        "misnamed": 0.029925187032418952,
+        "not_found": 0.05610972568578554
+      },
+      "snowy": {
+        "n_boxes": 32,
+        "named": 0.90625,
+        "misnamed": 0.0625,
+        "not_found": 0.03125
+      }
+    },
+    "novel_by_size": {
+      "large": {
+        "n_boxes": 3962,
+        "named": 0.9626451287228672,
+        "misnamed": 0.01741544674406865,
+        "not_found": 0.019939424533064107
+      },
+      "medium": {
+        "n_boxes": 5275,
+        "named": 0.9266350710900474,
+        "misnamed": 0.02691943127962085,
+        "not_found": 0.046445497630331754
+      },
+      "small": {
+        "n_boxes": 3876,
+        "named": 0.8323013415892673,
+        "misnamed": 0.0392156862745098,
+        "not_found": 0.12848297213622292
+      }
+    },
+    "per_class": {
+      "pedestrian": {
+        "n_boxes": 5343,
+        "named": 0.8476511323226652,
+        "misnamed": 0.006176305446378439,
+        "not_found": 0.1461725622309564
+      },
+      "cyclist": {
+        "n_boxes": 2285,
+        "named": 0.8350109409190372,
+        "misnamed": 0.05689277899343545,
+        "not_found": 0.10809628008752735
+      },
+      "car": {
+        "n_boxes": 15470,
+        "named": 0.9241758241758242,
+        "misnamed": 0.001486748545572075,
+        "not_found": 0.07433742727860375
+      },
+      "truck": {
+        "n_boxes": 2455,
+        "named": 0.9226069246435845,
+        "misnamed": 0.002036659877800407,
+        "not_found": 0.07535641547861507
+      },
+      "tricycle": {
+        "n_boxes": 652,
+        "named": 0.7515337423312883,
+        "misnamed": 0.200920245398773,
+        "not_found": 0.04754601226993865
+      },
+      "bus": {
+        "n_boxes": 730,
+        "named": 0.9,
+        "misnamed": 0.0136986301369863,
+        "not_found": 0.0863013698630137
+      },
+      "bicycle": {
+        "n_boxes": 122,
+        "named": 0.9344262295081968,
+        "misnamed": 0.0,
+        "not_found": 0.06557377049180328
+      },
+      "moped": {
+        "n_boxes": 392,
+        "named": 0.9311224489795918,
+        "misnamed": 0.03826530612244898,
+        "not_found": 0.030612244897959183
+      },
+      "motorcycle": {
+        "n_boxes": 18,
+        "named": 0.8888888888888888,
+        "misnamed": 0.1111111111111111,
+        "not_found": 0.0
+      },
+      "stroller": {
+        "n_boxes": 24,
+        "named": 1.0,
+        "misnamed": 0.0,
+        "not_found": 0.0
+      },
+      "cart": {
+        "n_boxes": 85,
+        "named": 0.9529411764705882,
+        "misnamed": 0.011764705882352941,
+        "not_found": 0.03529411764705882
+      },
+      "construction_vehicle": {
+        "n_boxes": 2785,
+        "named": 0.9770197486535009,
+        "misnamed": 0.0039497307001795335,
+        "not_found": 0.01903052064631957
+      },
+      "dog": {
+        "n_boxes": 270,
+        "named": 0.9740740740740741,
+        "misnamed": 0.003703703703703704,
+        "not_found": 0.022222222222222223
+      },
+      "barrier": {
+        "n_boxes": 1477,
+        "named": 0.9004739336492891,
+        "misnamed": 0.037237643872714964,
+        "not_found": 0.06228842247799594
+      },
+      "bollard": {
+        "n_boxes": 1822,
+        "named": 0.822722283205269,
+        "misnamed": 0.03512623490669594,
+        "not_found": 0.1421514818880351
+      },
+      "sentry_box": {
+        "n_boxes": 12,
+        "named": 1.0,
+        "misnamed": 0.0,
+        "not_found": 0.0
+      },
+      "traffic_cone": {
+        "n_boxes": 4985,
+        "named": 0.9303911735205617,
+        "misnamed": 0.00962888665997994,
+        "not_found": 0.05997993981945837
+      },
+      "traffic_island": {
+        "n_boxes": 29,
+        "named": 0.9310344827586207,
+        "misnamed": 0.0,
+        "not_found": 0.06896551724137931
+      },
+      "traffic_light": {
+        "n_boxes": 72,
+        "named": 0.19444444444444445,
+        "misnamed": 0.5416666666666666,
+        "not_found": 0.2638888888888889
+      },
+      "traffic_sign": {
+        "n_boxes": 445,
+        "named": 0.7280898876404495,
+        "misnamed": 0.1752808988764045,
+        "not_found": 0.09662921348314607
+      },
+      "debris": {
+        "n_boxes": 94,
+        "named": 0.8829787234042553,
+        "misnamed": 0.0425531914893617,
+        "not_found": 0.07446808510638298
+      },
+      "suitcace": {
+        "n_boxes": 21,
+        "named": 0.9047619047619048,
+        "misnamed": 0.047619047619047616,
+        "not_found": 0.047619047619047616
+      },
+      "dustbin": {
+        "n_boxes": 161,
+        "named": 0.968944099378882,
+        "misnamed": 0.012422360248447204,
+        "not_found": 0.018633540372670808
+      },
+      "concrete_block": {
+        "n_boxes": 98,
+        "named": 0.9591836734693877,
+        "misnamed": 0.01020408163265306,
+        "not_found": 0.030612244897959183
+      },
+      "machinery": {
+        "n_boxes": 13,
+        "named": 0.6923076923076923,
+        "misnamed": 0.3076923076923077,
+        "not_found": 0.0
+      },
+      "garbage": {
+        "n_boxes": 68,
+        "named": 0.6911764705882353,
+        "misnamed": 0.25,
+        "not_found": 0.058823529411764705
+      },
+      "plastic_bag": {
+        "n_boxes": 32,
+        "named": 0.78125,
+        "misnamed": 0.1875,
+        "not_found": 0.03125
+      },
+      "stone": {
+        "n_boxes": 88,
+        "named": 0.7613636363636364,
+        "misnamed": 0.1590909090909091,
+        "not_found": 0.07954545454545454
+      }
+    },
+    "novel_top_confusions": [
+      {
+        "gt": "bollard",
+        "called": "traffic_cone",
+        "n": 46
+      },
+      {
+        "gt": "traffic_sign",
+        "called": "traffic_island",
+        "n": 39
+      },
+      {
+        "gt": "traffic_light",
+        "called": "traffic_island",
+        "n": 33
+      },
+      {
+        "gt": "traffic_cone",
+        "called": "traffic_light",
+        "n": 23
+      },
+      {
+        "gt": "barrier",
+        "called": "traffic_cone",
+        "n": 22
+      },
+      {
+        "gt": "bollard",
+        "called": "barrier",
+        "n": 16
+      },
+      {
+        "gt": "traffic_sign",
+        "called": "barrier",
+        "n": 14
+      },
+      {
+        "gt": "garbage",
+        "called": "debris",
+        "n": 11
+      },
+      {
+        "gt": "traffic_sign",
+        "called": "cart",
+        "n": 11
+      },
+      {
+        "gt": "barrier",
+        "called": "sentry_box",
+        "n": 9
+      },
+      {
+        "gt": "traffic_cone",
+        "called": "dustbin",
+        "n": 8
+      },
+      {
+        "gt": "moped",
+        "called": "garbage",
+        "n": 7
+      },
+      {
+        "gt": "stone",
+        "called": "concrete_block",
+        "n": 7
+      },
+      {
+        "gt": "traffic_cone",
+        "called": "bollard",
+        "n": 6
+      },
+      {
+        "gt": "barrier",
+        "called": "dustbin",
+        "n": 4
+      }
+    ]
+  },
+  "sam3_p0": {
+    "all": {
+      "n_boxes": 40048,
+      "named": 0.894526568118258,
+      "misnamed": 0.038179184978026366,
+      "not_found": 0.06729424690371553
+    },
+    "common": {
+      "n_boxes": 26935,
+      "named": 0.8887692593280119,
+      "misnamed": 0.037163541860033414,
+      "not_found": 0.07406719881195471
+    },
+    "novel": {
+      "n_boxes": 13113,
+      "named": 0.9063524746434836,
+      "misnamed": 0.040265385495309995,
+      "not_found": 0.053382139861206435
+    },
+    "novel_by_period": {
+      "dawn&dusk": {
+        "n_boxes": 542,
+        "named": 0.9280442804428044,
+        "misnamed": 0.03505535055350553,
+        "not_found": 0.03690036900369004
+      },
+      "daytime": {
+        "n_boxes": 10311,
+        "named": 0.9137813985064495,
+        "misnamed": 0.03947240810784599,
+        "not_found": 0.046746193385704585
+      },
+      "night": {
+        "n_boxes": 2260,
+        "named": 0.8672566371681416,
+        "misnamed": 0.04513274336283186,
+        "not_found": 0.08761061946902655
+      }
+    },
+    "novel_by_weather": {
+      "clear": {
+        "n_boxes": 8392,
+        "named": 0.9071734985700667,
+        "misnamed": 0.04182554814108675,
+        "not_found": 0.05100095328884652
+      },
+      "overcast": {
+        "n_boxes": 3887,
+        "named": 0.9027527656290198,
+        "misnamed": 0.039104708001029075,
+        "not_found": 0.05814252636995112
+      },
+      "rainy": {
+        "n_boxes": 802,
+        "named": 0.9164588528678305,
+        "misnamed": 0.02743142144638404,
+        "not_found": 0.05610972568578554
+      },
+      "snowy": {
+        "n_boxes": 32,
+        "named": 0.875,
+        "misnamed": 0.09375,
+        "not_found": 0.03125
+      }
+    },
+    "novel_by_size": {
+      "large": {
+        "n_boxes": 3962,
+        "named": 0.9245330641090358,
+        "misnamed": 0.04946996466431095,
+        "not_found": 0.025996971226653204
+      },
+      "medium": {
+        "n_boxes": 5275,
+        "named": 0.8896682464454976,
+        "misnamed": 0.04530805687203791,
+        "not_found": 0.06502369668246445
+      },
+      "small": {
+        "n_boxes": 3876,
+        "named": 0.9104747162022704,
+        "misnamed": 0.023993808049535603,
+        "not_found": 0.06553147574819401
+      }
+    },
+    "per_class": {
+      "pedestrian": {
+        "n_boxes": 5343,
+        "named": 0.9114729552685757,
+        "misnamed": 0.003556054650945162,
+        "not_found": 0.08497099008047913
+      },
+      "cyclist": {
+        "n_boxes": 2285,
+        "named": 0.5636761487964989,
+        "misnamed": 0.34179431072210065,
+        "not_found": 0.09452954048140044
+      },
+      "car": {
+        "n_boxes": 15470,
+        "named": 0.9305106658047835,
+        "misnamed": 0.0016160310277957336,
+        "not_found": 0.06787330316742081
+      },
+      "truck": {
+        "n_boxes": 2455,
+        "named": 0.9311608961303462,
+        "misnamed": 0.009368635437881873,
+        "not_found": 0.059470468431771895
+      },
+      "tricycle": {
+        "n_boxes": 652,
+        "named": 0.7653374233128835,
+        "misnamed": 0.18865030674846625,
+        "not_found": 0.046012269938650305
+      },
+      "bus": {
+        "n_boxes": 730,
+        "named": 0.8232876712328767,
+        "misnamed": 0.0410958904109589,
+        "not_found": 0.13561643835616438
+      },
+      "bicycle": {
+        "n_boxes": 122,
+        "named": 0.9508196721311475,
+        "misnamed": 0.00819672131147541,
+        "not_found": 0.040983606557377046
+      },
+      "moped": {
+        "n_boxes": 392,
+        "named": 0.2576530612244898,
+        "misnamed": 0.6862244897959183,
+        "not_found": 0.05612244897959184
+      },
+      "motorcycle": {
+        "n_boxes": 18,
+        "named": 1.0,
+        "misnamed": 0.0,
+        "not_found": 0.0
+      },
+      "stroller": {
+        "n_boxes": 24,
+        "named": 1.0,
+        "misnamed": 0.0,
+        "not_found": 0.0
+      },
+      "cart": {
+        "n_boxes": 85,
+        "named": 0.9058823529411765,
+        "misnamed": 0.07058823529411765,
+        "not_found": 0.023529411764705882
+      },
+      "construction_vehicle": {
+        "n_boxes": 2785,
+        "named": 0.9773788150807899,
+        "misnamed": 0.005385996409335727,
+        "not_found": 0.017235188509874325
+      },
+      "dog": {
+        "n_boxes": 270,
+        "named": 0.9703703703703703,
+        "misnamed": 0.0,
+        "not_found": 0.02962962962962963
+      },
+      "barrier": {
+        "n_boxes": 1477,
+        "named": 0.9350033852403521,
+        "misnamed": 0.012863913337846988,
+        "not_found": 0.052132701421800945
+      },
+      "bollard": {
+        "n_boxes": 1822,
+        "named": 0.9462129527991219,
+        "misnamed": 0.0027442371020856204,
+        "not_found": 0.05104281009879254
+      },
+      "sentry_box": {
+        "n_boxes": 12,
+        "named": 1.0,
+        "misnamed": 0.0,
+        "not_found": 0.0
+      },
+      "traffic_cone": {
+        "n_boxes": 4985,
+        "named": 0.9187562688064193,
+        "misnamed": 0.01745235707121364,
+        "not_found": 0.0637913741223671
+      },
+      "traffic_island": {
+        "n_boxes": 29,
+        "named": 0.9655172413793104,
+        "misnamed": 0.0,
+        "not_found": 0.034482758620689655
+      },
+      "traffic_light": {
+        "n_boxes": 72,
+        "named": 0.3333333333333333,
+        "misnamed": 0.2916666666666667,
+        "not_found": 0.375
+      },
+      "traffic_sign": {
+        "n_boxes": 445,
+        "named": 0.8202247191011236,
+        "misnamed": 0.07415730337078652,
+        "not_found": 0.10561797752808989
+      },
+      "debris": {
+        "n_boxes": 94,
+        "named": 0.7446808510638298,
+        "misnamed": 0.13829787234042554,
+        "not_found": 0.11702127659574468
+      },
+      "suitcace": {
+        "n_boxes": 21,
+        "named": 0.9047619047619048,
+        "misnamed": 0.047619047619047616,
+        "not_found": 0.047619047619047616
+      },
+      "dustbin": {
+        "n_boxes": 161,
+        "named": 0.7577639751552795,
+        "misnamed": 0.11801242236024845,
+        "not_found": 0.12422360248447205
+      },
+      "concrete_block": {
+        "n_boxes": 98,
+        "named": 0.6836734693877551,
+        "misnamed": 0.17346938775510204,
+        "not_found": 0.14285714285714285
+      },
+      "machinery": {
+        "n_boxes": 13,
+        "named": 0.8461538461538461,
+        "misnamed": 0.15384615384615385,
+        "not_found": 0.0
+      },
+      "garbage": {
+        "n_boxes": 68,
+        "named": 0.9705882352941176,
+        "misnamed": 0.014705882352941176,
+        "not_found": 0.014705882352941176
+      },
+      "plastic_bag": {
+        "n_boxes": 32,
+        "named": 0.75,
+        "misnamed": 0.1875,
+        "not_found": 0.0625
+      },
+      "stone": {
+        "n_boxes": 88,
+        "named": 0.8181818181818182,
+        "misnamed": 0.14772727272727273,
+        "not_found": 0.03409090909090909
+      }
+    },
+    "novel_top_confusions": [
+      {
+        "gt": "moped",
+        "called": "motorcycle",
+        "n": 223
+      },
+      {
+        "gt": "traffic_cone",
+        "called": "sentry_box",
+        "n": 32
+      },
+      {
+        "gt": "traffic_sign",
+        "called": "barrier",
+        "n": 29
+      },
+      {
+        "gt": "traffic_cone",
+        "called": "bollard",
+        "n": 24
+      },
+      {
+        "gt": "traffic_cone",
+        "called": "barrier",
+        "n": 19
+      },
+      {
+        "gt": "moped",
+        "called": "stroller",
+        "n": 13
+      },
+      {
+        "gt": "moped",
+        "called": "bicycle",
+        "n": 11
+      },
+      {
+        "gt": "dustbin",
+        "called": "garbage",
+        "n": 9
+      },
+      {
+        "gt": "moped",
+        "called": "tricycle",
+        "n": 8
+      },
+      {
+        "gt": "dustbin",
+        "called": "traffic_island",
+        "n": 8
+      },
+      {
+        "gt": "traffic_light",
+        "called": "traffic_sign",
+        "n": 7
+      },
+      {
+        "gt": "concrete_block",
+        "called": "traffic_island",
+        "n": 7
+      },
+      {
+        "gt": "stone",
+        "called": "debris",
+        "n": 6
+      },
+      {
+        "gt": "barrier",
+        "called": "traffic_island",
+        "n": 5
+      },
+      {
+        "gt": "moped",
+        "called": "garbage",
+        "n": 5
+      }
+    ]
+  },
+  "gdino_p1": {
+    "all": {
+      "n_boxes": 40048,
+      "named": 0.7978176188573711,
+      "misnamed": 0.09705852976428286,
+      "not_found": 0.10512385137834598
+    },
+    "common": {
+      "n_boxes": 26935,
+      "named": 0.8172266567662893,
+      "misnamed": 0.0730647855949508,
+      "not_found": 0.10970855763875997
+    },
+    "novel": {
+      "n_boxes": 13113,
+      "named": 0.7579501258293296,
+      "misnamed": 0.14634332341950737,
+      "not_found": 0.09570655075116297
+    },
+    "novel_by_period": {
+      "dawn&dusk": {
+        "n_boxes": 542,
+        "named": 0.7324723247232472,
+        "misnamed": 0.1881918819188192,
+        "not_found": 0.07933579335793357
+      },
+      "daytime": {
+        "n_boxes": 10311,
+        "named": 0.7585103287750946,
+        "misnamed": 0.1437299970904859,
+        "not_found": 0.09775967413441955
+      },
+      "night": {
+        "n_boxes": 2260,
+        "named": 0.761504424778761,
+        "misnamed": 0.14823008849557523,
+        "not_found": 0.09026548672566372
+      }
+    },
+    "novel_by_weather": {
+      "clear": {
+        "n_boxes": 8392,
+        "named": 0.7535748331744518,
+        "misnamed": 0.1503813155386082,
+        "not_found": 0.09604385128693994
+      },
+      "overcast": {
+        "n_boxes": 3887,
+        "named": 0.7656290198096218,
+        "misnamed": 0.1389246205299717,
+        "not_found": 0.09544635966040649
+      },
+      "rainy": {
+        "n_boxes": 802,
+        "named": 0.7693266832917706,
+        "misnamed": 0.1371571072319202,
+        "not_found": 0.09351620947630923
+      },
+      "snowy": {
+        "n_boxes": 32,
+        "named": 0.6875,
+        "misnamed": 0.21875,
+        "not_found": 0.09375
+      }
+    },
+    "novel_by_size": {
+      "large": {
+        "n_boxes": 3962,
+        "named": 0.8924785461887935,
+        "misnamed": 0.09414437152953054,
+        "not_found": 0.01337708228167592
+      },
+      "medium": {
+        "n_boxes": 5275,
+        "named": 0.7791469194312797,
+        "misnamed": 0.18066350710900475,
+        "not_found": 0.04018957345971564
+      },
+      "small": {
+        "n_boxes": 3876,
+        "named": 0.5915892672858617,
+        "misnamed": 0.15299277605779155,
+        "not_found": 0.25541795665634676
+      }
+    },
+    "per_class": {
+      "pedestrian": {
+        "n_boxes": 5343,
+        "named": 0.7499532098072244,
+        "misnamed": 0.033314617256223096,
+        "not_found": 0.2167321729365525
+      },
+      "cyclist": {
+        "n_boxes": 2285,
+        "named": 0.55054704595186,
+        "misnamed": 0.3137855579868709,
+        "not_found": 0.13566739606126915
+      },
+      "car": {
+        "n_boxes": 15470,
+        "named": 0.8888817065287653,
+        "misnamed": 0.03154492566257272,
+        "not_found": 0.07957336780866192
+      },
+      "truck": {
+        "n_boxes": 2455,
+        "named": 0.7743380855397148,
+        "misnamed": 0.16130346232179227,
+        "not_found": 0.06435845213849287
+      },
+      "tricycle": {
+        "n_boxes": 652,
+        "named": 0.7484662576687117,
+        "misnamed": 0.200920245398773,
+        "not_found": 0.05061349693251534
+      },
+      "bus": {
+        "n_boxes": 730,
+        "named": 0.8315068493150685,
+        "misnamed": 0.07945205479452055,
+        "not_found": 0.08904109589041095
+      },
+      "bicycle": {
+        "n_boxes": 122,
+        "named": 0.8770491803278688,
+        "misnamed": 0.09016393442622951,
+        "not_found": 0.03278688524590164
+      },
+      "moped": {
+        "n_boxes": 392,
+        "named": 0.42091836734693877,
+        "misnamed": 0.5561224489795918,
+        "not_found": 0.02295918367346939
+      },
+      "motorcycle": {
+        "n_boxes": 18,
+        "named": 1.0,
+        "misnamed": 0.0,
+        "not_found": 0.0
+      },
+      "stroller": {
+        "n_boxes": 24,
+        "named": 1.0,
+        "misnamed": 0.0,
+        "not_found": 0.0
+      },
+      "cart": {
+        "n_boxes": 85,
+        "named": 0.9294117647058824,
+        "misnamed": 0.047058823529411764,
+        "not_found": 0.023529411764705882
+      },
+      "construction_vehicle": {
+        "n_boxes": 2785,
+        "named": 0.9364452423698384,
+        "misnamed": 0.04631956912028725,
+        "not_found": 0.017235188509874325
+      },
+      "dog": {
+        "n_boxes": 270,
+        "named": 0.9555555555555556,
+        "misnamed": 0.007407407407407408,
+        "not_found": 0.037037037037037035
+      },
+      "barrier": {
+        "n_boxes": 1477,
+        "named": 0.45565335138794855,
+        "misnamed": 0.44008124576844954,
+        "not_found": 0.10426540284360189
+      },
+      "bollard": {
+        "n_boxes": 1822,
+        "named": 0.5488474204171241,
+        "misnamed": 0.1421514818880351,
+        "not_found": 0.30900109769484085
+      },
+      "sentry_box": {
+        "n_boxes": 12,
+        "named": 1.0,
+        "misnamed": 0.0,
+        "not_found": 0.0
+      },
+      "traffic_cone": {
+        "n_boxes": 4985,
+        "named": 0.8752256770310933,
+        "misnamed": 0.048345035105315945,
+        "not_found": 0.07642928786359077
+      },
+      "traffic_island": {
+        "n_boxes": 29,
+        "named": 0.0,
+        "misnamed": 0.7931034482758621,
+        "not_found": 0.20689655172413793
+      },
+      "traffic_light": {
+        "n_boxes": 72,
+        "named": 0.2777777777777778,
+        "misnamed": 0.625,
+        "not_found": 0.09722222222222222
+      },
+      "traffic_sign": {
+        "n_boxes": 445,
+        "named": 0.46741573033707867,
+        "misnamed": 0.45617977528089887,
+        "not_found": 0.07640449438202247
+      },
+      "debris": {
+        "n_boxes": 94,
+        "named": 0.0851063829787234,
+        "misnamed": 0.7446808510638298,
+        "not_found": 0.1702127659574468
+      },
+      "suitcace": {
+        "n_boxes": 21,
+        "named": 0.8571428571428571,
+        "misnamed": 0.14285714285714285,
+        "not_found": 0.0
+      },
+      "dustbin": {
+        "n_boxes": 161,
+        "named": 0.9254658385093167,
+        "misnamed": 0.062111801242236024,
+        "not_found": 0.012422360248447204
+      },
+      "concrete_block": {
+        "n_boxes": 98,
+        "named": 0.7959183673469388,
+        "misnamed": 0.1836734693877551,
+        "not_found": 0.02040816326530612
+      },
+      "machinery": {
+        "n_boxes": 13,
+        "named": 0.07692307692307693,
+        "misnamed": 0.9230769230769231,
+        "not_found": 0.0
+      },
+      "garbage": {
+        "n_boxes": 68,
+        "named": 0.7941176470588235,
+        "misnamed": 0.07352941176470588,
+        "not_found": 0.1323529411764706
+      },
+      "plastic_bag": {
+        "n_boxes": 32,
+        "named": 0.90625,
+        "misnamed": 0.09375,
+        "not_found": 0.0
+      },
+      "stone": {
+        "n_boxes": 88,
+        "named": 0.7613636363636364,
+        "misnamed": 0.14772727272727273,
+        "not_found": 0.09090909090909091
+      }
+    },
+    "novel_top_confusions": [
+      {
+        "gt": "barrier",
+        "called": "concrete_block",
+        "n": 181
+      },
+      {
+        "gt": "barrier",
+        "called": "traffic_cone",
+        "n": 166
+      },
+      {
+        "gt": "barrier",
+        "called": "dustbin",
+        "n": 134
+      },
+      {
+        "gt": "bollard",
+        "called": "traffic_cone",
+        "n": 127
+      },
+      {
+        "gt": "moped",
+        "called": "construction_vehicle",
+        "n": 63
+      },
+      {
+        "gt": "traffic_cone",
+        "called": "plastic_bag",
+        "n": 60
+      },
+      {
+        "gt": "traffic_sign",
+        "called": "concrete_block",
+        "n": 59
+      },
+      {
+        "gt": "bollard",
+        "called": "stone",
+        "n": 55
+      },
+      {
+        "gt": "traffic_sign",
+        "called": "sentry_box",
+        "n": 47
+      },
+      {
+        "gt": "barrier",
+        "called": "plastic_bag",
+        "n": 47
+      },
+      {
+        "gt": "moped",
+        "called": "stroller",
+        "n": 45
+      },
+      {
+        "gt": "construction_vehicle",
+        "called": "truck",
+        "n": 43
+      },
+      {
+        "gt": "traffic_cone",
+        "called": "concrete_block",
+        "n": 42
+      },
+      {
+        "gt": "moped",
+        "called": "motorcycle",
+        "n": 41
+      },
+      {
+        "gt": "bollard",
+        "called": "concrete_block",
+        "n": 37
+      }
+    ]
+  }
+}
