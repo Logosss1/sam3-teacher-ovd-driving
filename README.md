@@ -46,6 +46,8 @@ For the first question we evaluate **Grounding DINO-T**, **OWLv2** and **SAM 3**
 
 ### Zero-shot
 
+<p align="center"><img src="docs/zeroshot.png" width="90%" alt="Zero-shot results of Grounding DINO-T, OWLv2 and SAM 3"></p>
+
 | Model | BDD AP | BDD AP50 | CODA AP-common | CODA novel recall@0.5 | CODA AR-agnostic-corner |
 |---|---|---|---|---|---|
 | Grounding DINO-T | 0.263 | 0.454 | 0.241 | 0.727 | 0.623 |
@@ -56,7 +58,9 @@ SAM 3 has the highest AP on both sets, which supports using it as the teacher. S
 
 ### Pseudo-label adaptation
 
-95% intervals come from a bootstrap over evaluation images (1,000 resamples). Full table and paired differences: [`results/summary_ci.md`](results/summary_ci.md).
+<p align="center"><img src="docs/adaptation.png" width="90%" alt="BDD100K AP and CODA AP-common after LoRA fine-tuning on pseudo-labels, with 95% bootstrap intervals"></p>
+
+The dashed line is the zero-shot student. 95% intervals come from a bootstrap over evaluation images (1,000 resamples). Full table and paired differences: [`results/summary_ci.md`](results/summary_ci.md).
 
 | Model | BDD AP | BDD AP50 | CODA AP-common | CODA novel recall@0.5 | CODA AR-agnostic-corner |
 |---|---|---|---|---|---|
@@ -94,14 +98,15 @@ The intervals cover sampling of evaluation images only. Repeating a training run
 │   ├── train_lora.py            # LoRA fine-tuning of Grounding DINO-T
 │   ├── naming.py                # naming-vs-localization analysis
 │   ├── ens.py                   # prompt ensemble
-│   └── plot_*.py                # figures
+│   ├── plot_results.py          # result charts in docs/
+│   └── plot_*.py                # other figures
 ├── kaggle/       # orchestration for 2x T4: job queue, resume, progress logging, self-tests
 ├── analysis/     # analyze_stage2.py: summary table and paired bootstrap intervals
 ├── configs/      # class lists and text prompts
 ├── slurm/        # batch templates for a Slurm cluster
 ├── lists/        # file names of the sampled BDD100K images (seed 0)
 ├── results/      # per-model metric files, summary with intervals, speed table
-└── docs/         # method diagram
+└── docs/         # method diagram and result charts
 ```
 
 ## Getting Started
