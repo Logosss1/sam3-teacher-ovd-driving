@@ -1,11 +1,8 @@
 __pycache__/
-*.pyc
-.venv/
-data/
-ckpt/
-preds/
-logs/
-*.zip
-*.safetensors
-*.pt
-.DS_Store
+# local data, model outputs and checkpoints
+/data/
+/preds/
+/ckpt/
+/logs/
+/figures/
+/results/bootstrap_samples.npz
