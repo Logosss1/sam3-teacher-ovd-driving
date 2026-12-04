@@ -8,7 +8,7 @@ We use **SAM 3** as a teacher to pseudo-label unlabeled BDD100K training images,
 
 | Path | Content |
 |---|---|
-| `scripts/` | Core pipeline: data prep (`prep_data.py`), unified inference for Grounding DINO / OWLv2 / SAM 3 (`infer.py`), evaluation (`eval.py`), pseudo-label filtering (`pseudo.py`), student self-training control (`student.py`), disagreement-based image selection (`disagree.py`), LoRA training (`train_lora.py`), naming-vs-localization analysis (`naming.py`) |
+| `scripts/` | Core pipeline: data prep (`prep_data.py`), unified inference for Grounding DINO / OWLv2 / SAM 3 (`infer.py`), evaluation (`eval.py`), pseudo-label filtering (`pseudo.py`), student self-training control (`student.py`), disagreement-based image selection (`disagree.py`), LoRA training (`train_lora.py`), naming-vs-localization analysis (`naming.py`), figures (`plot_pseudo_filter.py`, `plot_failure_cases.py`) |
 | `kaggle/` | Orchestration for 2x T4 on Kaggle: job queue, checkpoint resume, per-model evaluation right after inference, progress logging, and self-tests |
 | `analysis/` | `analyze_stage2.py`: summary table and paired bootstrap confidence intervals over evaluation images |
 | `configs/` | Class lists and text prompts |
