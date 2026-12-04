@@ -1,6 +1,6 @@
 <div align="center">
 
-# SAM 3 as a Teacher for Open-Vocabulary Detection in Driving Scenes
+# SAM 3 as a Teacher
 
 <em>Zero-shot evaluation of three open-vocabulary models on BDD100K and CODA, and label-free adaptation of Grounding DINO-T with SAM 3 pseudo-labels and LoRA.</em>
 
