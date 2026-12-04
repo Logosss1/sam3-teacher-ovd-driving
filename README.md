@@ -1,22 +1,50 @@
-# sam3-teacher-ovd-driving
+<div align="center">
 
-Can a large promptable segmenter teach a small open-vocabulary detector to see driving scenes better, without any human labels?
+# SAM 3 as a Teacher for Open-Vocabulary Detection in Driving Scenes
 
-We use **SAM 3** as a teacher to pseudo-label unlabeled BDD100K training images, then fine-tune **Grounding DINO-T** with LoRA on those labels, and evaluate on BDD100K val (2,000 images) and CODA val (4,884 images of road corner cases).
+<em>Zero-shot evaluation of three open-vocabulary models on BDD100K and CODA, and label-free adaptation of Grounding DINO-T with SAM 3 pseudo-labels and LoRA.</em>
 
-## What is here
+<img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" alt="License: MIT">
+<img src="https://img.shields.io/badge/Python-3776AB.svg?style=flat&logo=Python&logoColor=white" alt="Python">
+<img src="https://img.shields.io/badge/PyTorch-EE4C2C.svg?style=flat&logo=PyTorch&logoColor=white" alt="PyTorch">
+<img src="https://img.shields.io/badge/Transformers-FFD21E.svg?style=flat&logo=HuggingFace&logoColor=black" alt="Hugging Face Transformers">
+<img src="https://img.shields.io/badge/PEFT-LoRA-8A2BE2.svg?style=flat" alt="PEFT LoRA">
 
-| Path | Content |
-|---|---|
-| `scripts/` | Core pipeline: data prep (`prep_data.py`), unified inference for Grounding DINO / OWLv2 / SAM 3 (`infer.py`), evaluation (`eval.py`), pseudo-label filtering (`pseudo.py`), student self-training control (`student.py`), disagreement-based image selection (`disagree.py`), LoRA training (`train_lora.py`), naming-vs-localization analysis (`naming.py`), figures (`plot_pseudo_filter.py`, `plot_failure_cases.py`) |
-| `kaggle/` | Orchestration for 2x T4 on Kaggle: job queue, checkpoint resume, per-model evaluation right after inference, progress logging, and self-tests |
-| `analysis/` | `analyze_stage2.py`: summary table and paired bootstrap confidence intervals over evaluation images |
-| `configs/` | Class lists and text prompts |
-| `slurm/` | Batch templates for a Slurm cluster |
-| `lists/` | File names of the sampled BDD100K images (seed 0) |
-| `results/` | Per-model metric files (`metrics/`), summary with confidence intervals, speed table |
+</div>
 
-## Setup
+## Table of Contents
+
+- [Overview](#overview)
+- [Highlights](#highlights)
+- [Method](#method)
+- [Results](#results)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Limitations](#limitations)
+- [Data and External Code](#data-and-external-code)
+- [License](#license)
+
+## Overview
+
+Open-vocabulary detectors accept any class name as a text prompt, which makes them attractive for the long tail of objects on the road. This project asks two questions:
+
+1. How do current open-vocabulary models perform zero-shot on driving data, including rare road objects?
+2. Can a large promptable segmenter teach a small detector to do better on driving scenes without any human labels?
+
+For the first question we evaluate **Grounding DINO-T**, **OWLv2** and **SAM 3** on BDD100K val (2,000 images) and CODA val (4,884 images of road corner cases). For the second we use SAM 3 as a teacher: it pseudo-labels 5,000 unlabeled BDD100K training images, and Grounding DINO-T is fine-tuned on those labels with LoRA.
+
+## Highlights
+
+- **One inference and evaluation path for three models.** `scripts/infer.py` and `scripts/eval.py` run Grounding DINO, OWLv2 and SAM 3 with the same class lists, prompts and metrics.
+- **Three pseudo-label filters and a self-training control**, so the effect of the teacher is separated from the effect of fine-tuning itself.
+- **Paired bootstrap confidence intervals** over evaluation images for every reported difference.
+- **Naming versus localization analysis** on CODA: whether a missed object was not boxed at all or boxed under the wrong name.
+- **Disagreement-based image selection** across the three models, compared with random subsets over three seeds.
+- **Resumable orchestration** for two T4 GPUs: job queue, checkpoint resume, evaluation right after each inference job, and regular progress lines.
+
+## Method
+
+<p align="center"><img src="docs/method.png" width="85%" alt="Pipeline: SAM 3 pseudo-labels, filtering, LoRA fine-tuning of Grounding DINO-T, evaluation"></p>
 
 - Student: Grounding DINO-T (`IDEA-Research/grounding-dino-tiny`), LoRA r=16, lr 1e-4, effective batch 4, 3 epochs.
 - Teacher: SAM 3 (`facebook/sam3`) prompted with class names.
@@ -27,6 +55,18 @@ We use **SAM 3** as a teacher to pseudo-label unlabeled BDD100K training images,
 - `transformers==5.23.0`, `peft==0.21.3`, Tesla T4.
 
 ## Results
+
+### Zero-shot
+
+| Model | BDD AP | BDD AP50 | CODA AP-common | CODA novel recall@0.5 | CODA AR-agnostic-corner |
+|---|---|---|---|---|---|
+| Grounding DINO-T | 0.263 | 0.454 | 0.241 | 0.727 | 0.623 |
+| OWLv2 | 0.249 | 0.491 | 0.236 | 0.854 | 0.610 |
+| SAM 3 | 0.349 | 0.627 | 0.337 | 0.839 | 0.620 |
+
+SAM 3 has the highest AP on both sets, which supports using it as the teacher. Source files: [`results/metrics/`](results/metrics).
+
+### Pseudo-label adaptation
 
 95% intervals come from a bootstrap over evaluation images (1,000 resamples). Full table and paired differences: [`results/summary_ci.md`](results/summary_ci.md).
 
@@ -41,7 +81,7 @@ We use **SAM 3** as a teacher to pseudo-label unlabeled BDD100K training images,
 | bot20 | 0.274 | 0.506 | 0.293 | 0.729 | 0.614 |
 | rand20 (3 seeds) | 0.277 / 0.273 / 0.274 | 0.505 / 0.499 / 0.500 | 0.300 / 0.299 / 0.299 | 0.714 / 0.709 / 0.715 | 0.612 / 0.613 / 0.613 |
 
-What the numbers say:
+**Findings**
 
 - The teacher matters. F1 beats the self-training control S by +0.036 BDD AP [0.027, 0.043] and +0.051 CODA AP-common [0.047, 0.056].
 - Filtering matters. Unfiltered labels (F0) are worse than not training at all.
@@ -52,28 +92,86 @@ What the numbers say:
 
 The intervals cover sampling of evaluation images only. Repeating a training run with the same configuration moves metrics by up to 0.005, so smaller differences should not be read as findings.
 
-## Running
+## Project Structure
+
+```
+.
+├── scripts/      # core pipeline
+│   ├── prep_data.py             # sample BDD100K, build COCO-style files
+│   ├── infer.py                 # unified inference: Grounding DINO / OWLv2 / SAM 3
+│   ├── eval.py                  # BDD100K and CODA metrics
+│   ├── pseudo.py                # F0 / F1 / F2 pseudo-label filters
+│   ├── student.py               # control S: student self-training labels
+│   ├── disagree.py              # disagreement-based image selection
+│   ├── train_lora.py            # LoRA fine-tuning of Grounding DINO-T
+│   ├── naming.py                # naming-vs-localization analysis
+│   ├── ens.py                   # prompt ensemble
+│   └── plot_*.py                # figures
+├── kaggle/       # orchestration for 2x T4: job queue, resume, progress logging, self-tests
+├── analysis/     # analyze_stage2.py: summary table and paired bootstrap intervals
+├── configs/      # class lists and text prompts
+├── slurm/        # batch templates for a Slurm cluster
+├── lists/        # file names of the sampled BDD100K images (seed 0)
+├── results/      # per-model metric files, summary with intervals, speed table
+└── docs/         # method diagram
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3 with PyTorch and a CUDA GPU (all reported runs used a 16 GB Tesla T4).
+- A Hugging Face account with access to the gated `facebook/sam3` model.
+- BDD100K and CODA downloaded from their official sources (see [Data and External Code](#data-and-external-code)).
+
+### Installation
 
 ```bash
+git clone https://github.com/Logosss1/sam3-teacher-ovd-driving
+cd sam3-teacher-ovd-driving
 pip install transformers==5.23.0 peft==0.21.3 pycocotools torchvision gdown
+```
+
+Paths are set at the top of `scripts/common.py`; edit them to match your machine.
+
+### Usage
+
+```bash
 python scripts/prep_data.py --part bdd ...        # sample BDD100K, build COCO-style files (see --help)
 python scripts/infer.py --model sam3 --ckpt facebook/sam3 --images data/bdd100k/bdd_train5k.txt --img-dir <bdd>/100k/train --classes configs/classes_coda.json --out preds/pseudo_sam3_raw.json
 python scripts/pseudo.py                          # writes the F0 / F1 / F2 label files
 python scripts/train_lora.py --labels preds/pseudo_F1.json --name lora_F1
 python scripts/eval.py --dataset bdd --preds preds/bdd_lora_F1_p0.json --out results/bdd_lora_F1_p0.json
-python analysis/analyze_stage2.py --check         # verifies the bootstrap code reproduces eval.py exactly
 ```
 
-Paths are set in `scripts/common.py`. Each script's docstring lists its arguments.
+Each script's docstring lists its arguments.
 
-## Data and external code
+### Testing
+
+```bash
+python analysis/analyze_stage2.py --check         # verifies the bootstrap code reproduces eval.py exactly (needs prediction files)
+cd kaggle && python selftest_train2.py            # scheduling, resume and progress lines with fake jobs, no GPU needed
+```
+
+## Limitations
+
+- The gain from SAM 3 pseudo-labels is confined to common classes; novel-class recall is unchanged and class-agnostic corner-case recall drops slightly.
+- Apart from the random subsets (three seeds), configurations were not repeated across seeds.
+- Pseudo-labels come from 5,000 images of one dataset; larger pools and other teachers were not tried.
+- Grounding DINO-T runs at about 1.7 FPS on a T4, so the student is faster than the teacher but not real-time.
+
+## Data and External Code
 
 No images, annotations, model weights, or box predictions are stored here.
 
-- BDD100K: https://www.bdd100k.com/ (images via https://huggingface.co/datasets/Xing1210/bdd100k)
+- BDD100K: http://bdd-data.berkeley.edu/ (images via https://huggingface.co/datasets/Xing1210/bdd100k)
 - CODA: https://coda-dataset.github.io/ . Its license does not allow redistribution; download it yourself. The evaluation ground-truth files come from the official evaluator in https://github.com/coda-dataset/coda-dataset.github.io
 - Grounding DINO: https://github.com/IDEA-Research/GroundingDINO , used through Hugging Face `transformers`
 - OWLv2: https://huggingface.co/google/owlv2-base-patch16-ensemble
 - SAM 3: https://huggingface.co/facebook/sam3 (gated model, needs an access token)
 - PEFT (LoRA): https://github.com/huggingface/peft
 - pycocotools: https://github.com/cocodataset/cocoapi
+
+## License
+
+Code in this repository is released under the [MIT License](LICENSE). The datasets and pretrained models keep their own licenses.
