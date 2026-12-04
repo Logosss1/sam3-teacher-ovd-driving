@@ -74,7 +74,7 @@ def stats(per_img, names):
             "boxes_per_class": {names[c]: cls.get(c, 0) for c in names}}
 
 
-def d3(a):
+def filter_pseudo_labels(a):
     data, repo = common.DATA, common.REPO
     classes = load_json(repo / "configs" / "classes_coda.json")
     names = {c["id"]: c["name"] for c in classes}
@@ -99,7 +99,7 @@ def d3(a):
     save_json(st, repo / "results" / f"pseudo_stats{a.tag}.json", indent=2)
 
 
-def d4(a):
+def check_pseudo_quality(a):
     """On the 2,000 BDD val images, with SAM 3 as teacher and Grounding DINO as the second model, compare against ground truth."""
     data, repo = common.DATA, common.REPO
     gt_d = load_json(data / "bdd100k" / "bdd_val2k.json")
@@ -145,4 +145,4 @@ if __name__ == "__main__":
     ap.add_argument("--tag", default="")
     ap.add_argument("--quality", action="store_true")
     a = ap.parse_args()
-    d4(a) if a.quality else d3(a)
+    check_pseudo_quality(a) if a.quality else filter_pseudo_labels(a)

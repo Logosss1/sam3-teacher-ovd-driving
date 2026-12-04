@@ -74,7 +74,7 @@ def setup():
                 raise
             time.sleep(120)
     os.environ["HF_HUB_OFFLINE"] = "1"
-    scratch = Path(f"/scratch/{os.environ.get('USER', 'user')}")   # point the cluster path from common.py to /tmp/ovd
+    scratch = Path(f"/scratch/{os.environ.get('USER', 'user')}")   # common.py uses /scratch/<user>/ovd when it exists; point it to /tmp/ovd
     scratch.mkdir(parents=True, exist_ok=True)
     if not (scratch / "ovd").exists():
         (scratch / "ovd").symlink_to("/tmp/ovd")

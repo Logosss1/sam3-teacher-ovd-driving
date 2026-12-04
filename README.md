@@ -1,16 +1,6 @@
-<div align="center">
-
 # Open-Vocabulary Detection in Driving Scenes
 
-<em>Zero-shot evaluation of three open-vocabulary models on BDD100K and CODA, and label-free adaptation of Grounding DINO-T with SAM 3 pseudo-labels and LoRA.</em>
-
-<img src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat" alt="License: MIT">
-<img src="https://img.shields.io/badge/Python-3776AB.svg?style=flat&logo=Python&logoColor=white" alt="Python">
-<img src="https://img.shields.io/badge/PyTorch-EE4C2C.svg?style=flat&logo=PyTorch&logoColor=white" alt="PyTorch">
-<img src="https://img.shields.io/badge/Transformers-FFD21E.svg?style=flat&logo=HuggingFace&logoColor=black" alt="Hugging Face Transformers">
-<img src="https://img.shields.io/badge/PEFT-LoRA-8A2BE2.svg?style=flat" alt="PEFT LoRA">
-
-</div>
+Zero-shot evaluation of three open-vocabulary models on BDD100K and CODA, and label-free adaptation of Grounding DINO-T with SAM 3 pseudo-labels and LoRA.
 
 ## Overview
 
@@ -28,7 +18,6 @@ For the first question we evaluate **Grounding DINO-T**, **OWLv2** and **SAM 3**
 - **Paired bootstrap confidence intervals** over evaluation images for every reported difference.
 - **Naming versus localization analysis** on CODA: whether a missed object was not boxed at all or boxed under the wrong name.
 - **Disagreement-based image selection** across the three models, compared with random subsets over three seeds.
-- **Resumable orchestration** for two T4 GPUs: job queue, checkpoint resume, evaluation right after each inference job, and regular progress lines.
 
 ## Method
 
@@ -40,7 +29,7 @@ For the first question we evaluate **Grounding DINO-T**, **OWLv2** and **SAM 3**
 - Filters: **F0** score >= 0.1 (no real filtering), **F1** score >= 0.5, **F2** F1 plus low-score boxes that agree with zero-shot Grounding DINO.
 - **S**: control where the student is trained on its own pseudo-labels, with the same number of boxes as F1.
 - top20 / bot20 / rand20: 1,000 images with the highest / lowest / random cross-model disagreement, F1 labels.
-- `transformers==5.23.0`, `peft==0.21.3`, Tesla T4.
+- Run with `transformers==5.23.0` and `peft==0.21.3` on a Tesla T4.
 
 <p align="center"><img src="docs/pseudo_filter.jpg" width="100%" alt="SAM 3 pseudo-labels on one training image under the filters F0, F1 and F2"></p>
 
@@ -104,10 +93,10 @@ The intervals cover sampling of evaluation images only. Repeating a training run
 │   ├── ens.py                   # prompt ensemble
 │   ├── plot_results.py          # result charts in docs/
 │   └── plot_*.py                # other figures
-├── kaggle/       # orchestration for 2x T4: job queue, resume, progress logging, self-tests
+├── kaggle/       # how the runs were launched on 2x T4 (job queue, resume); specific to our setup, optional
 ├── analysis/     # analyze_stage2.py: summary table and paired bootstrap intervals
 ├── configs/      # class lists and text prompts
-├── slurm/        # batch templates for a Slurm cluster
+├── slurm/        # batch templates for a Slurm cluster; specific to our setup, optional
 ├── lists/        # file names of the sampled BDD100K images (seed 0)
 ├── results/      # per-model metric files, summary with intervals, speed table
 └── docs/         # method diagram, result charts, one BDD100K example figure with its license
@@ -126,16 +115,16 @@ The intervals cover sampling of evaluation images only. Repeating a training run
 ```bash
 git clone https://github.com/Logosss1/sam3-teacher-ovd-driving
 cd sam3-teacher-ovd-driving
-pip install transformers==5.23.0 peft==0.21.3 pycocotools torchvision gdown
+pip install transformers==5.23.0 peft==0.21.3 pycocotools torchvision gdown   # the versions we ran with
 ```
 
-Paths are set at the top of `scripts/common.py`; edit them to match your machine.
+By default data, checkpoints and outputs live inside the repository (`data/`, `ckpt/`, `preds/`, `results/`). Set `OVD_DATA` or `OVD_SCRATCH` to keep the large files elsewhere (see `scripts/common.py`).
 
 ### Usage
 
 ```bash
 python scripts/prep_data.py --part bdd ...        # sample BDD100K, build COCO-style files (see --help)
-python scripts/infer.py --model sam3 --ckpt facebook/sam3 --images data/bdd100k/bdd_train5k.txt --img-dir <bdd>/100k/train --classes configs/classes_coda.json --out preds/pseudo_sam3_raw.json
+python scripts/infer.py --model sam3 --ckpt facebook/sam3 --images lists/bdd_train5k.txt --img-dir <bdd>/100k/train --classes configs/classes_coda.json --out preds/pseudo_sam3_raw.json
 python scripts/pseudo.py                          # writes the F0 / F1 / F2 label files
 python scripts/train_lora.py --labels preds/pseudo_F1.json --name lora_F1
 python scripts/eval.py --dataset bdd --preds preds/bdd_lora_F1_p0.json --out results/bdd_lora_F1_p0.json
@@ -146,7 +135,7 @@ Each script's docstring lists its arguments.
 ### Testing
 
 ```bash
-python analysis/analyze_stage2.py --check         # verifies the bootstrap code reproduces eval.py exactly (needs prediction files)
+python analysis/analyze_stage2.py --check         # verifies the bootstrap code reproduces eval.py exactly; needs the prediction files in preds/
 cd kaggle && python selftest_train2.py            # scheduling, resume and progress lines with fake jobs, no GPU needed
 ```
 

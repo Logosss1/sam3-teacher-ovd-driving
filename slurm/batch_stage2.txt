@@ -1,3 +1,3 @@
-# D2 first (fast), then D1
+# pseudo-label inference on the 5,000 training images: Grounding DINO first (fast), then SAM 3
 python scripts/infer.py --model gdino --ckpt IDEA-Research/grounding-dino-tiny --images /scratch/$USER/ovd/data/bdd100k/bdd_train5k.txt --img-dir /scratch/$USER/ovd/data/bdd100k/100k/train --classes configs/classes_coda.json --prompts p0 --score-thr 0 --max-dets 300 --out preds/pseudo_gdino_raw.json
 python scripts/infer.py --model sam3 --ckpt facebook/sam3 --images /scratch/$USER/ovd/data/bdd100k/bdd_train5k.txt --img-dir /scratch/$USER/ovd/data/bdd100k/100k/train --classes configs/classes_coda.json --prompts p0 --score-thr 0.05 --max-dets 0 --out preds/pseudo_sam3_raw.json

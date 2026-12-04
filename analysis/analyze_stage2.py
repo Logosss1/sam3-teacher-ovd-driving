@@ -1,8 +1,11 @@
 """Stage-two summary: metric table for all models + bootstrap confidence intervals over evaluation images (same resamples for every model, so differences are paired).
 
 Usage:
-  ../ovd-local/.venv/bin/python analyze_stage2.py --check      check only: with all weights 1 the numbers must match what eval.py saved
-  ../ovd-local/.venv/bin/python analyze_stage2.py --B 1000     run the bootstrap, write results/stage2_summary/
+  python analysis/analyze_stage2.py --check      check only: with all weights 1 the numbers must match what eval.py saved
+  python analysis/analyze_stage2.py --B 1000     run the bootstrap, write summary_ci.{json,md} to --out
+Inputs: box predictions <preds-dir>/{bdd,coda}_<tag>_p0.json (not in the repository; produce them with infer.py),
+the metric files eval.py wrote for them in <metrics-dir>, and the evaluation ground truth under DATA (see scripts/common.py).
+Models whose prediction files are missing are skipped.
 How: pycocotools matches each image once (evaluate); each resample then just gives every image a count,
 and the PR curve is recomputed with these weights. Same as duplicating images and re-evaluating, without re-matching.
 """
@@ -17,35 +20,28 @@ from pathlib import Path
 
 import numpy as np
 
-K = Path(__file__).resolve().parent
-L = K.parent / "ovd-local"
-sys.path.insert(0, str(L / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import common  # noqa: E402
-
-common.REPO = L
-common.SCRATCH = L
-common.DATA = L / "data"
-import eval as ev  # noqa: E402  same eval.py as used on Kaggle
+import eval as ev  # noqa: E402  the same eval.py that produced the metric files
 from pycocotools.cocoeval import COCOeval  # noqa: E402
 
-R = K / "results"
-OUT = R / "stage2_summary"
-A, B_, C_, V5 = R / "stage2b_run_a" / "ovd-driving", R / "stage2b_run_b" / "ovd-driving", R, R / "stage2_v5"
-# model name -> (predictions dir, eval.py results dir)
+PREDS = common.REPO / "preds"                # set from --preds-dir
+METRICS = common.REPO / "results" / "metrics"  # set from --metrics-dir
+# model name -> file tag
 MODELS = {
-    "zero-shot": (R / "preds", L / "results", "gdino"),
-    "F0": (A / "preds", A / "results", "lora_F0"),
-    "F1": (V5 / "preds", V5 / "results", "lora_F1"),
-    "F2": (V5 / "preds", V5 / "results", "lora_F2"),
-    "S": (A / "preds", A / "results", "lora_S"),
-    "top20": (A / "preds", A / "results", "lora_top20"),
-    "bot20": (B_ / "preds", B_ / "results", "lora_bot20"),
-    "rand20_s0": (B_ / "preds", B_ / "results", "lora_rand20"),
-    "rand20_s1": (B_ / "preds", B_ / "results", "lora_rand20_s1"),
-    "rand20_s2": (B_ / "preds", B_ / "results", "lora_rand20_s2"),
+    "zero-shot": "gdino",
+    "F0": "lora_F0",
+    "F1": "lora_F1",
+    "F2": "lora_F2",
+    "S": "lora_S",
+    "top20": "lora_top20",
+    "bot20": "lora_bot20",
+    "rand20_s0": "lora_rand20",
+    "rand20_s1": "lora_rand20_s1",
+    "rand20_s2": "lora_rand20_s2",
     # two reruns with the same data and seed, only to see run-to-run noise
-    "bot20_rerun": (A / "preds", A / "results", "lora_bot20"),
-    "rand20_s0_rerun": (A / "preds", A / "results", "lora_rand20"),
+    "bot20_rerun": "lora_bot20_rerun",
+    "rand20_s0_rerun": "lora_rand20_rerun",
 }
 REC = np.linspace(0, 1, 101)
 
@@ -122,7 +118,7 @@ def ap(cats, w):
 
 
 def load(name):
-    pd, _, tag = MODELS[name]
+    pd, tag = PREDS, MODELS[name]
     data = {}
     # BDD: 9 classes
     gt = ev.coco_from_dict(common.load_json(common.DATA / "bdd100k" / "bdd_val2k.json"))
@@ -134,7 +130,7 @@ def load(name):
     data["corner"] = collect(gt, ev.agnostic(preds), gt.getCatIds(), False)
     gt = ev.coco_from_dict(common.load_json(cd / "instance_val_common.json"))
     data["common"] = collect(gt, [p for p in preds if 1 <= p["category_id"] <= 7], gt.getCatIds(), True)
-    classes = common.load_json(L / "configs" / "classes_coda.json")
+    classes = common.load_json(common.REPO / "configs" / "classes_coda.json")
     gt = ev.coco_from_dict(common.load_json(cd / "coda_val_fine.json"))
     data["novel"] = collect(gt, preds, [c["id"] for c in classes if not c["common"]], False)
     return data
@@ -149,14 +145,15 @@ def metrics(data, wb, wc):
 
 
 def stored(name):
-    _, rd, tag = MODELS[name]
+    rd, tag = METRICS, MODELS[name]
     b, c = common.load_json(rd / f"bdd_{tag}_p0.json"), common.load_json(rd / f"coda_{tag}_p0.json")
     return {"BDD AP": b["all"]["AP"], "BDD AP50": b["all"]["AP50"], "CODA AP-common": c["AP-common"],
             "CODA novel-recall@0.5": c["novel-recall@0.5"], "CODA AR-agnostic-corner": c["AR-agnostic-corner"]}
 
 
 def work(args):
-    name, B, check = args
+    global PREDS, METRICS
+    name, B, check, PREDS, METRICS = args
     t0 = time.time()
     data = load(name)
     nb, nc = data["bdd"][0]["npig"].size, data["common"][0]["npig"].size
@@ -191,10 +188,19 @@ if __name__ == "__main__":
     pa.add_argument("--check", action="store_true")
     pa.add_argument("--procs", type=int, default=4)
     pa.add_argument("--only", default="")
+    pa.add_argument("--preds-dir", default=str(PREDS))
+    pa.add_argument("--metrics-dir", default=str(METRICS))
+    pa.add_argument("--out", default=str(common.REPO / "results"))
     a = pa.parse_args()
+    PREDS, METRICS, OUT = Path(a.preds_dir), Path(a.metrics_dir), Path(a.out)
     names = a.only.split(",") if a.only else list(MODELS)
+    missing = [n for n in names if not all((PREDS / f"{t}_{MODELS[n]}_p0.json").exists() for t in ("bdd", "coda"))]
+    if missing:
+        print("skipping (no prediction files in", PREDS, "):", ", ".join(missing), flush=True)
+    names = [n for n in names if n not in missing]
+    assert names, f"no prediction files found in {PREDS}"
     with Pool(a.procs) as pool:
-        res = pool.map(work, [(n, a.B, a.check) for n in names], chunksize=1)
+        res = pool.map(work, [(n, a.B, a.check, PREDS, METRICS) for n in names], chunksize=1)
     if a.check:
         print("CHECK_OK"); sys.exit(0)
     OUT.mkdir(parents=True, exist_ok=True)

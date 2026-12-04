@@ -1,7 +1,7 @@
 """Figure candidates: CODA corner-case objects found by zero-shot Grounding DINO vs. the F1 student.
 For each image: class-agnostic NMS (IoU 0.5), top 100 boxes (same as AR-agnostic), then which corner-case
 ground-truth boxes are hit at IoU 0.5. Images are ranked by how many objects the student lost or gained.
-python scripts/local.py plot_failure_cases.py --f1 <coda_lora_F1_p0.json> [--n 8]
+python scripts/plot_failure_cases.py --f1 <coda_lora_F1_p0.json> [--n 8]
 writes figures/cand_failure/{lost,gained}_*.jpg"""
 import argparse
 import io

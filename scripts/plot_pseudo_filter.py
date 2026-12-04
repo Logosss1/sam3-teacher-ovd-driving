@@ -1,5 +1,5 @@
 """Figure candidates: SAM 3 pseudo-labels on the same image under the three filters (F0, F1, F2).
-python scripts/local.py plot_pseudo_filter.py   # writes figures/cand_pseudo/*.jpg"""
+python scripts/plot_pseudo_filter.py   # writes figures/cand_pseudo/*.jpg"""
 import sys
 from collections import defaultdict
 from pathlib import Path

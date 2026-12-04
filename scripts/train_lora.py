@@ -17,7 +17,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
-from common import GDINO_MID, load_gdino, load_json  # noqa: E402
+from common import GDINO_MID, load_gdino, load_json, save_json  # noqa: E402
 
 T0 = time.time()
 DEV = "cuda" if torch.cuda.is_available() else "cpu"
@@ -115,7 +115,7 @@ def main():
     opt = torch.optim.AdamW(params, lr=LR, weight_decay=WD)
     if resume:
         opt.load_state_dict(torch.load(os.path.join(state_dir, "optimizer.pt"), map_location=DEV))
-        start = json.load(open(os.path.join(state_dir, "step.json")))["step"]
+        start = load_json(os.path.join(state_dir, "step.json"))["step"]
         print(f"[train] resuming from step {start}", flush=True)
     else:
         with open(log_path, "w", newline="") as f:
@@ -161,7 +161,7 @@ def main():
         if (done % SAVE_EVERY == 0 and done < n_steps) or out_of_time:
             save_adapter(pm, state_dir)
             torch.save(opt.state_dict(), os.path.join(state_dir, "optimizer.pt"))
-            json.dump({"step": done}, open(os.path.join(state_dir, "step.json"), "w"))
+            save_json({"step": done}, os.path.join(state_dir, "step.json"))   # atomic: a kill mid-write cannot corrupt it
         if out_of_time:
             print(f"TIME_BUDGET stopped at step {done}", flush=True)
             sys.exit(3)

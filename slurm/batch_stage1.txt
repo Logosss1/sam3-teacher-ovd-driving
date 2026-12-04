@@ -1,8 +1,8 @@
-# B1
+# zero-shot inference, BDD100K val
 python scripts/infer.py --model gdino --ckpt IDEA-Research/grounding-dino-tiny --images /scratch/$USER/ovd/data/bdd100k/bdd_val2k.json --img-dir /scratch/$USER/ovd/data/bdd100k/100k/val --classes configs/classes_bdd.json --prompts p0 --score-thr 0 --max-dets 300 --out preds/bdd_gdino_p0.json
 python scripts/infer.py --model owlv2 --ckpt google/owlv2-base-patch16-ensemble --images /scratch/$USER/ovd/data/bdd100k/bdd_val2k.json --img-dir /scratch/$USER/ovd/data/bdd100k/100k/val --classes configs/classes_bdd.json --prompts p0 --score-thr 0 --max-dets 300 --out preds/bdd_owlv2_p0.json
 python scripts/infer.py --model sam3 --ckpt facebook/sam3 --images /scratch/$USER/ovd/data/bdd100k/bdd_val2k.json --img-dir /scratch/$USER/ovd/data/bdd100k/100k/val --classes configs/classes_bdd.json --prompts p0 --score-thr 0 --max-dets 300 --out preds/bdd_sam3_p0.json
-# B2 + prompt ensemble step 2 (SAM 3 last, so the rest is done if it times out)
+# zero-shot inference, CODA val, plus the p1 prompts (SAM 3 last, so the rest is done if it times out)
 python scripts/infer.py --model gdino --ckpt IDEA-Research/grounding-dino-tiny --images /scratch/$USER/ovd/data/coda/coda_val_fine.json --img-dir /scratch/$USER/ovd/data/coda/images --classes configs/classes_coda.json --prompts p0 --score-thr 0 --max-dets 300 --out preds/coda_gdino_p0.json
 python scripts/infer.py --model owlv2 --ckpt google/owlv2-base-patch16-ensemble --images /scratch/$USER/ovd/data/coda/coda_val_fine.json --img-dir /scratch/$USER/ovd/data/coda/images --classes configs/classes_coda.json --prompts p0 --score-thr 0 --max-dets 300 --out preds/coda_owlv2_p0.json
 python scripts/infer.py --model gdino --ckpt IDEA-Research/grounding-dino-tiny --images /scratch/$USER/ovd/data/coda/coda_val_fine.json --img-dir /scratch/$USER/ovd/data/coda/images --classes configs/classes_coda.json --prompts p1 --score-thr 0 --max-dets 300 --out preds/coda_gdino_p1.json

@@ -2,7 +2,7 @@
 
 python scripts/infer.py --model {gdino,owlv2,sam3} --ckpt <Hub name or local dir> \
     --images <COCO json or txt> --img-dir <image dir> --classes <classes file> \
-    --prompts {p0,p1,p2} --score-thr 0 --max-dets 300 --out preds/xxx.json
+    --prompts {p0,p1} --score-thr 0 --max-dets 300 --out preds/xxx.json
 """
 import argparse
 import os
@@ -37,8 +37,7 @@ def load_prompts(classes_path, version):
     if version == "p0":
         prompts = [c["prompt"] for c in classes]
     else:
-        fn = {"p1": "prompts.json", "p2": "prompts_p2.json"}[version]
-        table = load_json(REPO / "configs" / fn)
+        table = load_json(REPO / "configs" / "prompts.json")
         prompts = [table[c["name"]] for c in classes]
     return [c["id"] for c in classes], prompts
 
@@ -206,7 +205,7 @@ def main():
     ap.add_argument("--images", required=True)
     ap.add_argument("--img-dir", required=True)
     ap.add_argument("--classes", required=True)
-    ap.add_argument("--prompts", default="p0", choices=["p0", "p1", "p2"])
+    ap.add_argument("--prompts", default="p0", choices=["p0", "p1"])
     ap.add_argument("--score-thr", type=float, default=0.0)
     ap.add_argument("--max-dets", type=int, default=300)
     ap.add_argument("--out", required=True)

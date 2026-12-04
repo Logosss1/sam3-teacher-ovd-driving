@@ -1,7 +1,7 @@
-"""Stage two on Kaggle 2xT4: D3 filtering -> E2 20-step trial -> E3 three LoRA trainings -> E4 inference.
+"""Stage two on Kaggle 2xT4: pseudo-label filtering -> 20-step trial -> three LoRA trainings (F0, F1, F2) -> inference.
 
 train_lora.py and pseudo.py are the same files used locally; inference uses the unmodified infer.py.
-Evaluation (B3/B4) is not done here; predictions are downloaded and evaluated locally.
+Evaluation is not done here; predictions are downloaded and evaluated locally.
 A run lasts at most 12 hours: at the time budget it saves a checkpoint and exits; the next version resumes once the previous output is added as input.
 """
 import glob
@@ -57,7 +57,7 @@ def setup():
                 raise
             time.sleep(120)
     os.environ["HF_HUB_OFFLINE"] = "1"
-    # point the cluster path /scratch/<user>/ovd from common.py to /tmp/ovd here
+    # common.py uses /scratch/<user>/ovd when it exists; point it to /tmp/ovd
     scratch = Path(f"/scratch/{os.environ.get('USER', 'user')}")
     scratch.mkdir(parents=True, exist_ok=True)
     if not (scratch / "ovd").exists():
@@ -94,13 +94,13 @@ def setup():
             log(f"{name} merged from {n_chunks} chunks, {len(res)} boxes")
 
 
-def d3():
+def make_pseudo_labels():
     if not all((REPO / "preds" / f"pseudo_{r}.json").exists() for r in EXPECT):
         kr.sh(f"{sys.executable} -u scripts/pseudo.py", cwd=REPO)
     st = json.load(open(REPO / "results" / "pseudo_stats.json"))
     got = {r: st[r]["n_boxes"] for r in EXPECT}
-    log("D3 box counts", got)
-    assert got == EXPECT, f"D3 box counts differ from the local run: {got} != {EXPECT}"
+    log("pseudo-label box counts", got)
+    assert got == EXPECT, f"pseudo-label box counts differ from the local run: {got} != {EXPECT}"
 
 
 def train_cmd(name, labels, bs, extra=""):
@@ -136,7 +136,7 @@ def smoke():
     shutil.rmtree(CKPT / "smoke", ignore_errors=True)
     shutil.rmtree(CKPT / "smoke_adapter", ignore_errors=True)
     out.write_text(json.dumps(res, indent=2))
-    log("E2 trial", res)
+    log("20-step trial", res)
     return res
 
 
@@ -197,7 +197,7 @@ def worker(gpu, q, lock, bs):
 
 def main():
     setup()
-    d3()
+    make_pseudo_labels()
     sm = smoke()
     if os.environ.get("SMOKE_ONLY") == "1":
         return

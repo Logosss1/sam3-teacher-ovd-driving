@@ -5,9 +5,12 @@ from pathlib import Path
 
 import torch
 
-REPO = Path(os.path.expanduser("~/ovd-driving"))
-SCRATCH = Path(f"/scratch/{os.environ.get('USER', 'user')}/ovd")
-DATA = SCRATCH / "data"
+REPO = Path(__file__).resolve().parent.parent
+# Large files (datasets, checkpoints, model cache). Set OVD_SCRATCH / OVD_DATA to move them;
+# on the cluster /scratch/<user>/ovd is used when it exists, otherwise everything stays inside the repo.
+_cluster = Path(f"/scratch/{os.environ.get('USER', 'user')}/ovd")
+SCRATCH = Path(os.environ.get("OVD_SCRATCH", _cluster if _cluster.exists() else REPO))
+DATA = Path(os.environ.get("OVD_DATA", SCRATCH / "data"))
 GDINO_MID = "IDEA-Research/grounding-dino-tiny"
 
 

@@ -83,7 +83,7 @@ def setup():
 
 def evaluate(repo, data):
     env = dict(os.environ)
-    # common.py has REPO = ~/ovd-driving, DATA = /scratch/<user>/ovd/data; point them here with HOME and USER
+    # common.py uses /scratch/<user>/ovd/data when it exists; point it here (HOME is kept from the first runs)
     home = WORK / "home"
     home.mkdir(exist_ok=True)
     if not (home / "ovd-driving").exists():

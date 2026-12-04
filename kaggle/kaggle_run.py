@@ -1,4 +1,4 @@
-"""Stage-one inference on Kaggle 2xT4 (B1, D2, D1, B2, C4 p1), using the same infer.py as the cluster.
+"""Stage-one inference on Kaggle 2xT4 (zero-shot BDD100K and CODA, pseudo-label inference, prompt variant p1), using the same infer.py as the cluster.
 
 Each job is split into chunks; one worker thread per GPU takes chunks by priority and calls infer.py once per chunk.
 Chunk outputs go to /kaggle/working/ovd-driving/preds/chunks/; add the last output as input to resume in the next run.
@@ -50,7 +50,7 @@ def sh(cmd, **kw):
 def setup_repo():
     if not REPO.exists():
         shutil.copytree(BUNDLE / "ovd-driving", REPO)
-    home = Path(os.path.expanduser("~/ovd-driving"))  # common.py has REPO = ~/ovd-driving
+    home = Path(os.path.expanduser("~/ovd-driving"))  # kept from the first runs, when common.py expected the repo at ~/ovd-driving
     if not home.exists():
         home.symlink_to(REPO)
     for d in (CHUNKS, LISTS, LOGS):
@@ -172,7 +172,7 @@ def image_list(kind):
     return [(i["id"], i["file_name"]) for i in json.load(open(BUNDLE / "lists" / "coda_val_images.json"))["images"]]
 
 
-# priority: B1, D2, D1 first (needed by stage two), then B2 and C4 p1. Arguments identical to slurm/batch_stage*.txt
+# priority: BDD100K zero-shot and the two pseudo-label jobs first (needed by stage two), then CODA zero-shot and p1. Arguments identical to slurm/batch_stage*.txt
 TASKS = [
     # name,              model,  images,     classes,                    prompts, thr, maxd, chunk
     ("bdd_gdino_p0",     "gdino", "bdd_val",   "configs/classes_bdd.json",  "p0", 0,    300, 1000),
